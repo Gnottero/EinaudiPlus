@@ -21,6 +21,8 @@ import { call as adminCall } from "../admin-shared/adminApi";
 import { T } from "./testi";
 import { fmtMin, TODAY, DAYS_DATE, ROOM_CFG, timeOptions, endOptions, fmtEnd, payloadForUndo } from "./orari";
 import { RulesModal } from "./RulesModal";
+import { Foglio } from "../resident-shared/Foglio";
+import { Giorni } from "../resident-shared/Giorni";
 import { Timeline } from "./Timeline";
 import type { Role as AdminRole } from "../../AdminPanel";
 
@@ -100,6 +102,12 @@ export default function RoomView({ room, lang, roomNumber, adminRole }: {
   // Per la Direzione si parte vuoto, cosi' il segnaposto suggerisce cosa
   // scrivere; lasciandolo vuoto la prenotazione risulta comunque "DIREZIONE".
   const [bookingRoom, setBookingRoom] = useState(direzione ? "" : (myRoom || ""));
+  // Il foglio "nuova prenotazione" e il suo eventuale errore.
+  const [nuova, setNuova]       = useState(false);
+  const [errore, setErrore]     = useState<string | null>(null);
+  const chiudiNuova = useCallback(() => { setNuova(false); setErrore(null); }, []);
+  // Cambiando orario, nome o giorno l'errore di prima non vale piu'.
+  useEffect(() => { setErrore(null); }, [start, end, bookingRoom, name, selDay, room]);
 
   // Gli strumenti non in cuffia si possono usare solo fra le 16 e le 20: la
   // fascia scelta ne esce se comincia prima delle 16 o finisce dopo le 20.
@@ -173,7 +181,7 @@ export default function RoomView({ room, lang, roomNumber, adminRole }: {
     const who = direzione ? (bookingRoom.trim() || "DIREZIONE")
       : myRoom ? completeRoom(bookingRoom.trim() || myRoom, myRoom)
       : name.trim();
-    if (!who) { setToast(t.needName); return; }
+    if (!who) { setErrore(t.needName); return; }
 
     // Il formato camera si controlla solo a chi UNA camera ce l'ha.
     //
@@ -189,11 +197,11 @@ export default function RoomView({ room, lang, roomNumber, adminRole }: {
     // sempre a meno che non fosse fatto di sole cifre.
     if (myRoom && !direzione) {
       if (!isValidRoom(who)) {
-        setToast(t.formatoCamera); return;
+        setErrore(t.formatoCamera); return;
       }
     }
 
-    if (end <= start) { setToast(t.badRange); return; }
+    if (end <= start) { setErrore(t.badRange); return; }
 
     // Una fascia che scavalca la mezzanotte occupa due giorni, e vanno
     // controllati entrambi: il server li divide comunque in due righe, ma
@@ -212,7 +220,7 @@ export default function RoomView({ room, lang, roomNumber, adminRole }: {
     const collide =
       roomsApi.hasOverlap(bookings, selDay, start, Math.min(end, 24 * 60)) ||
       (codaControllabile && roomsApi.hasOverlap(bookings, selDay + 1, 0, sforo));
-    if (collide) { setToast(t.overlap); return; }
+    if (collide) { setErrore(t.overlap); return; }
     setBusy(true);
     const prevIds = new Set(bookings.map((b) => b.id));
     try {
@@ -224,6 +232,7 @@ export default function RoomView({ room, lang, roomNumber, adminRole }: {
       if (direzione) setBookingRoom("");
       else if (myRoom) setBookingRoom(myRoom);
       else setName("");
+      chiudiNuova();
       setToast(gt.slotConfirmed);
       // Una fascia che scavalca la mezzanotte crea due righe con lo stesso
       // group_id: basta l'id di una, remove() segue gia' il gruppo.
@@ -235,9 +244,8 @@ export default function RoomView({ room, lang, roomNumber, adminRole }: {
       // chiuso e' vero), ma una scheda rimasta aperta in un'altra tab può
       // ancora provarci — il server la rifiuta comunque, questo è solo il
       // messaggio giusto invece del generico.
-      setToast(msg === "overlap" ? t.overlap : msg === "full" ? t.full : msg === "chiusa" ? t.closedNotice : t.errorGeneric);
-      setToastUndo(null);
-      if (msg === "chiusa") setChiuso(true);
+      if (msg === "chiusa") { setChiuso(true); chiudiNuova(); }
+      else setErrore(msg === "overlap" ? t.overlap : msg === "full" ? t.full : t.errorGeneric);
     } finally { setBusy(false); }
   }
 
@@ -283,7 +291,7 @@ export default function RoomView({ room, lang, roomNumber, adminRole }: {
       {toast && <Toast msg={toast} onClose={() => { setToast(null); setToastUndo(null); }}
         undo={toastUndo ? { label: t.cancel, onUndo: toastUndo } : undefined} />}
 
-      <div className="flex-1 overflow-y-auto px-5 pt-3 pb-6">
+      <div className="flex-1 overflow-y-auto px-4 pt-3 pb-4">
         {/* Intestazione sala: nome e icona solo sul desktop, dove non c'e' una
             topbar che li mostra gia'. Su telefono il nome della sala sta nella
             topbar (vedi App.tsx), e ripeterlo qui era la stessa informazione
@@ -293,65 +301,127 @@ export default function RoomView({ room, lang, roomNumber, adminRole }: {
           <h2 className="text-base font-bold" style={{ color: fg }}>{room === "cinema" ? t.cinema : t.music}</h2>
         </div>
 
-        {/* Selettore giorni */}
-        <div className="grid grid-cols-7 gap-1 mb-3">
-          {t.days.map((d, i) => {
-            const active = i === selDay;
-            const isPast = i < TODAY;
-            return (
-              <button key={d} onClick={() => setSelDay(i)} className="flex flex-col items-center py-1.5 rounded-xl transition-colors"
-                style={{ background: active ? RED : "transparent", color: active ? RED_FG : isPast ? "color-mix(in srgb, var(--muted-foreground) 40%, transparent)" : sub }}>
-                <span className="text-[9px] font-mono uppercase leading-none mb-0.5">{d}</span>
-                <span className="text-sm font-bold leading-none">{DAYS_DATE[i]}</span>
-              </button>
-            );
-          })}
+        <div className="mb-3">
+          <Giorni ordine={[0, 1, 2, 3, 4, 5, 6]} scelto={selDay} oggi={TODAY} nomi={t.days} date={DAYS_DATE}
+            passato={(g) => g < TODAY} onScegli={setSelDay} />
         </div>
 
-        {/* Timeline occupazione */}
-        <Timeline room={room} bookings={dayBookings} myRoom={myRoom} />
+        <div className="flex justify-end gap-2 mb-2">
+          {/* Solo FDO/sistemista: stessa policy di setMachineStatus. Icona +
+              parola: un'icona sola la capiva solo chi gia' sapeva. */}
+          {canLockSpace && !chiuso && (
+            <button onClick={toggleChiuso} disabled={lockBusy} aria-label={t.closeRoomBtn} title={t.closeRoomBtn}
+              className="flex items-center gap-1.5 rounded-xl px-3 min-h-[40px] text-sm font-semibold"
+              style={{ background: chip, color: fg, opacity: lockBusy ? 0.6 : 1 }}>
+              <Package size={15} />{t.closeShort}
+            </button>
+          )}
+          <button onClick={() => setRulesOpen(true)}
+            className="flex items-center gap-1.5 rounded-xl px-3 min-h-[40px] text-sm font-semibold"
+            style={{ background: chip, color: fg }}>
+            <Info size={15} />{t.rules}
+          </button>
+        </div>
 
-        {/* Form nuova prenotazione — sparisce del tutto quando la sala è
-            chiusa (es. deposito pacchi): il blocco vero è lato server
-            (book_space rifiuta comunque), qui si evita solo di mostrare un
-            form che finirebbe respinto ad ogni tocco. */}
-        {chiuso ? (
-          <div className="rounded-2xl border p-4 mb-4 flex items-start gap-3"
+        {/* Sala chiusa (es. deposito pacchi): niente prenotazione. Il blocco
+            vero è lato server (book_space rifiuta comunque). */}
+        {chiuso && (
+          <div className="rounded-2xl border p-4 mb-3 flex items-start gap-3"
             style={{ background: "color-mix(in srgb, var(--destructive) 8%, transparent)", borderColor: div }}>
             <Package size={18} style={{ color: OOS, flexShrink: 0, marginTop: 1 }} />
             <p className="text-sm leading-relaxed flex-1" style={{ color: fg }}>{t.closedNotice}</p>
             {canLockSpace && (
               <button onClick={toggleChiuso} disabled={lockBusy} aria-label={t.reopenRoomBtn} title={t.reopenRoomBtn}
-                className="flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold shrink-0 transition-all active:scale-95"
+                className="flex items-center gap-1.5 rounded-xl px-3 min-h-[40px] text-sm font-semibold shrink-0"
                 style={{ background: RED, color: RED_FG, opacity: lockBusy ? 0.6 : 1 }}>
-                <Package size={14} />{t.reopenShort}
+                <Package size={15} />{t.reopenShort}
               </button>
             )}
           </div>
-        ) : (
-        <div className="rounded-2xl border p-4 mb-4" style={{ background: surf, borderColor: div }}>
-          <div className="flex items-center justify-between mb-3">
-            <p className="text-[11px] font-mono tracking-widest uppercase" style={{ color: sub }}>{t.newBooking}</p>
-            <div className="flex items-center gap-1.5">
-              {/* Solo FDO/sistemista: stessa policy di setMachineStatus.
-                  Stesso stile di "Regole" qui accanto (icona + parola) —
-                  un'icona sola bastava a capirla solo a chi già sapeva cosa
-                  significa. */}
-              {canLockSpace && (
-                <button onClick={toggleChiuso} disabled={lockBusy} aria-label={t.closeRoomBtn} title={t.closeRoomBtn}
-                  className="flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold border transition-all active:scale-95"
-                  style={{ background: chip, borderColor: div, color: fg, opacity: lockBusy ? 0.6 : 1 }}>
-                  <Package size={14} />{t.closeShort}
-                </button>
-              )}
-              <button onClick={() => setRulesOpen(true)}
-                className="flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold border transition-all active:scale-95"
-                style={{ background: chip, borderColor: div, color: fg }}>
-                <Info size={14} />{t.rules}
-              </button>
-            </div>
-          </div>
+        )}
 
+        {/* Timeline occupazione */}
+        <Timeline room={room} bookings={dayBookings} myRoom={myRoom} />
+
+        {/* Prenotazioni del giorno */}
+        <h3 className="text-sm font-bold mt-1 mb-2 px-1" style={{ color: fg }}>
+          {t.bookings} · {t.daysLong[selDay]}
+        </h3>
+        <div className="rounded-2xl overflow-hidden border" style={{ background: surf, borderColor: div }}>
+          {dayBookings.length === 0 ? (
+            <div className="px-4 py-6 text-center"><p className="text-sm" style={{ color: sub }}>{t.none}</p></div>
+          ) : (
+            dayBookings.map((b, i) => {
+              const pending = confirmDelete === b.id;
+              return (
+                <div key={b.id} className="flex items-center gap-3 px-4 py-3 min-h-[64px]" style={{ borderBottom: i < dayBookings.length - 1 ? `1px solid ${div}` : "none" }}>
+                  <div className="w-px h-8 rounded-full shrink-0" style={{ background: b.type === "open" ? RED : (room === "cinema" ? OOS : RED) }} />
+                  {pending ? (
+                    // Non e' la propria prenotazione: prima di cancellarla
+                    // per davvero si chiede un secondo tocco, cosi' chi lo da'
+                    // sa che sta togliendo qualcosa che ha prenotato un altro.
+                    <div className="flex-1 min-w-0 flex items-center gap-1.5">
+                      <AlertTriangle size={13} className="shrink-0" style={{ color: OOS }} />
+                      <p className="text-[11px] leading-snug" style={{ color: fg }}>{t.confirmDeleteOther(b.name)}</p>
+                    </div>
+                  ) : (
+                    <div className="flex-1 min-w-0">
+                      <p className="text-base font-bold tabular-nums" style={{ color: fg }}>{fmtMin(b.start)} – {fmtEnd(b.end, lang)}</p>
+                      <p className="text-sm truncate" style={{ color: sub }}>
+                        {b.name}{b.type ? ` · ${b.type === "open" ? t.open : t.priv}` : ""}
+                        {/* Metà di una serata che scavalca la mezzanotte: senza
+                            dirlo sembrerebbero due prenotazioni scollegate, e il
+                            cestino su una cancella comunque tutte e due. */}
+                        {b.group ? ` · ${t.overnightPart}` : ""}
+                      </p>
+                    </div>
+                  )}
+                  {pending ? (
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button onClick={() => setConfirmDelete(null)} aria-label={t.close}
+                        className="size-11 flex items-center justify-center rounded-xl transition-all active:scale-90" style={{ background: chip, color: sub }}>
+                        <X size={14} />
+                      </button>
+                      <button onClick={() => { setConfirmDelete(null); remove(b.id); }} aria-label={t.cancel}
+                        className="size-11 flex items-center justify-center rounded-xl transition-all active:scale-90" style={{ background: OOS, color: "#fff" }}>
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  ) : (
+                    <button onClick={() => needsConfirm(b) ? setConfirmDelete(b.id) : remove(b.id)} aria-label={t.cancel}
+                      className="size-11 flex items-center justify-center rounded-xl shrink-0 transition-all active:scale-90"
+                      style={{ background: `color-mix(in srgb, var(--destructive) 10%, transparent)`, color: OOS }}>
+                      <Trash2 size={14} />
+                    </button>
+                  )}
+                </div>
+              );
+            })
+          )}
+        </div>
+      </div>
+
+      {!chiuso && (
+        <div className="shrink-0 px-4 pt-2 pb-4 border-t" style={{ borderColor: div }}>
+          <button onClick={() => setNuova(true)}
+            className="w-full flex items-center justify-center gap-2 min-h-[52px] rounded-2xl text-base font-bold"
+            style={{ background: RED, color: RED_FG }}>
+            <Plus size={18} />{t.newBooking}
+          </button>
+        </div>
+      )}
+
+      {nuova && !chiuso && (
+        <Foglio titolo={t.newBooking} sopra={`${t.daysLong[selDay]} ${DAYS_DATE[selDay]} · ${room === "cinema" ? t.cinema : t.music}`}
+          chiudi={t.close} onClose={chiudiNuova}
+          piede={<>
+            {errore && <p role="alert" className="text-sm font-medium mb-2 text-center" style={{ color: "var(--destructive-text)" }}>{errore}</p>}
+            <button onClick={submit} disabled={busy}
+              className="w-full flex items-center justify-center gap-2 min-h-[52px] rounded-2xl text-base font-bold"
+              style={{ background: RED, color: RED_FG, opacity: busy ? 0.6 : 1 }}>
+              <Plus size={18} />{t.book} · {fmtMin(start)}–{fmtEnd(end, lang)}
+            </button>
+          </>}>
           {/* Le stesse ruote del turno preferito, al posto di due tendine.
               Una tendina nativa, su parecchi telefoni, si apre come pannello di
               sistema ancorato al fondo dello schermo: dentro un foglio che
@@ -404,12 +474,10 @@ export default function RoomView({ room, lang, roomNumber, adminRole }: {
           </p>
 
           {puoDirezione && (
-            <div className="grid grid-cols-2 gap-1 p-1 rounded-xl mb-3" style={{ background: chip }}>
+            <div className="segmenti mb-3">
               {([[false, gt.forMe(myRoom)], [true, gt.forDirezione]] as [boolean, string][]).map(([v, label]) => (
                 <button key={String(v)} aria-pressed={perDirezione === v}
-                  onClick={() => { setPerDirezione(v); setBookingRoom(v ? "" : myRoom); }}
-                  className="rounded-lg px-2 py-2 text-xs font-semibold"
-                  style={perDirezione === v ? { background: "var(--card)", color: "var(--primary)", boxShadow: "0 1px 3px rgba(0,0,0,.12)" } : { color: sub }}>
+                  onClick={() => { setPerDirezione(v); setBookingRoom(v ? "" : myRoom); }}>
                   {label}
                 </button>
               ))}
@@ -478,71 +546,8 @@ export default function RoomView({ room, lang, roomNumber, adminRole }: {
             </p>
           )}
 
-          <button onClick={submit} disabled={busy}
-            className="w-full flex items-center justify-center gap-2 py-3 rounded-2xl text-sm font-semibold transition-all active:scale-[0.98]"
-            style={{ background: RED, color: RED_FG, opacity: busy ? 0.6 : 1 }}>
-            <Plus size={15} />{t.book} · {fmtMin(start)}–{fmtEnd(end, lang)}
-          </button>
-        </div>
-        )}
-
-        {/* Prenotazioni del giorno */}
-        <p className="text-[11px] font-mono tracking-widest uppercase mb-2" style={{ color: sub }}>
-          {t.bookings} · {t.daysLong[selDay]}
-        </p>
-        <div className="rounded-2xl overflow-hidden border" style={{ background: surf, borderColor: div }}>
-          {dayBookings.length === 0 ? (
-            <div className="px-4 py-4 text-center"><p className="text-xs" style={{ color: sub }}>{t.none}</p></div>
-          ) : (
-            dayBookings.map((b, i) => {
-              const pending = confirmDelete === b.id;
-              return (
-                <div key={b.id} className="flex items-center gap-3 px-4 py-3" style={{ borderBottom: i < dayBookings.length - 1 ? `1px solid ${div}` : "none" }}>
-                  <div className="w-px h-8 rounded-full shrink-0" style={{ background: b.type === "open" ? RED : (room === "cinema" ? OOS : RED) }} />
-                  {pending ? (
-                    // Non e' la propria prenotazione: prima di cancellarla
-                    // per davvero si chiede un secondo tocco, cosi' chi lo da'
-                    // sa che sta togliendo qualcosa che ha prenotato un altro.
-                    <div className="flex-1 min-w-0 flex items-center gap-1.5">
-                      <AlertTriangle size={13} className="shrink-0" style={{ color: OOS }} />
-                      <p className="text-[11px] leading-snug" style={{ color: fg }}>{t.confirmDeleteOther(b.name)}</p>
-                    </div>
-                  ) : (
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-mono font-bold" style={{ color: fg }}>{fmtMin(b.start)} – {fmtEnd(b.end, lang)}</p>
-                      <p className="text-[11px] truncate" style={{ color: sub }}>
-                        {b.name}{b.type ? ` · ${b.type === "open" ? t.open : t.priv}` : ""}
-                        {/* Metà di una serata che scavalca la mezzanotte: senza
-                            dirlo sembrerebbero due prenotazioni scollegate, e il
-                            cestino su una cancella comunque tutte e due. */}
-                        {b.group ? ` · ${t.overnightPart}` : ""}
-                      </p>
-                    </div>
-                  )}
-                  {pending ? (
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <button onClick={() => setConfirmDelete(null)} aria-label={t.close}
-                        className="p-2 rounded-lg transition-all active:scale-90" style={{ background: chip, color: sub }}>
-                        <X size={14} />
-                      </button>
-                      <button onClick={() => { setConfirmDelete(null); remove(b.id); }} aria-label={t.cancel}
-                        className="p-2 rounded-lg transition-all active:scale-90" style={{ background: OOS, color: "#fff" }}>
-                        <Trash2 size={14} />
-                      </button>
-                    </div>
-                  ) : (
-                    <button onClick={() => needsConfirm(b) ? setConfirmDelete(b.id) : remove(b.id)} aria-label={t.cancel}
-                      className="p-2 rounded-lg shrink-0 transition-all active:scale-90"
-                      style={{ background: `color-mix(in srgb, var(--destructive) 10%, transparent)`, color: OOS }}>
-                      <Trash2 size={14} />
-                    </button>
-                  )}
-                </div>
-              );
-            })
-          )}
-        </div>
-      </div>
+        </Foglio>
+      )}
     </div>
   );
 }

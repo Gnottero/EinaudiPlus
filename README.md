@@ -91,6 +91,7 @@ quest'ordine, e nient'altro:
 | 11 | `cambio-biancheria.sql` | cambio biancheria del martedì (grande/piccolo), impostato da FDO e admin di ogni sezione |
 | 12 | `grigliata.sql` | evento grigliata: adesioni, menu, pagamenti — impostato dal delegato e dall'admin di ogni sezione |
 | 13 | `sezioni.sql` | sezioni (lettera + numero + funzioni accese), intervalli di camere, lavanderie con coppie configurabili e condivisibili, ruolo `superadmin` e ambito per sezione degli account. Identico alla migrazione 061 |
+| 13b | `migrations/064-sezioni-collegio.sql` | le sezioni Crocetta, San Paolo, Po e Mole. **Intervalli di camere e lavanderie sono provvisori**: vanno corretti dal pannello (scheda Sezioni) |
 | 14 | `cron.sql` | job `pg_cron` (va personalizzato: contiene dei segnaposto) |
 | 15 | **`permessi.sql`** | **restringe l'esecuzione a `service_role`. Non è facoltativo** |
 

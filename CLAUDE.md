@@ -145,11 +145,13 @@ Undici domini lato admin: **Identity** (Login, Accounts, Session/AdminLoginSheet
 
 `RuotaPicker.tsx` resta alla radice: è condiviso da più feature. I fogli trasversali (Toast, Impostazioni, promemoria, installazione) vivono in `panels/`; la navigazione e le schermate del guscio (login, sidebar, menu, tema stagionale) in `shell/`; i pezzi UI condivisi fra più sezioni residenti (stati caricamento/errore, piede stampa) in `features/resident-shared/`, e quelli del pannello admin in `features/admin-shared/`. Stessa cosa per `hooks.ts`/`icons.tsx` (condivisi fra la shell di `App.tsx` e `features/laundry/`).
 
+Le pagine di prenotazione (lavanderia, sale, polivalente) hanno uno stile comune: `features/resident-shared/Foglio.tsx` (il foglio dal basso) e `Giorni.tsx` (la striscia dei giorni), più le classi `.segmenti` e `.grp__*` di `style.css`. Un foglio o un selettore di giorni nuovo si fa con quelli.
+
 Un dominio admin può importare tipi da un altro (es. Segnalazioni importa `Laundry`/`Machine` da `features/laundry/admin/types.ts` per risolvere `setMachineStatus`) — rispecchia il fatto che anche il backend lo fa (Bikes → Notifications). Non c'è una regola ESLint di confine per il frontend come per `src/modules` (quella resta specifica al backend).
 
-### ⚠️ `npm run dev` parla con la produzione
+### ⚠️ `npm run dev` parla con un database vero
 
-`vite.config.ts` fa da proxy di `/api/*` verso `https://einaudi-plus.vercel.app` — **il database vero**, non uno di prova (non esiste uno staging, stessa situazione del backend). Verificando nel browser durante `npm run dev`: naviga e leggi liberamente, ma non inviare prenotazioni, segnalazioni o azioni admin a meno di volerlo fare davvero e ripulire dopo.
+`vite.config.ts` fa da proxy di `/api/*` verso `API_TARGET` (default `https://einaudi-plus-test.vercel.app`): si legge e scrive sul database di quel deployment. Verificando nel browser durante `npm run dev`: naviga e leggi liberamente, ma non inviare prenotazioni, segnalazioni o azioni admin a meno di volerlo fare davvero e ripulire dopo.
 
 ## Cosa NON è ancora vero
 

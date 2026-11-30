@@ -35,9 +35,9 @@ export function LoginScreen({ lang, config, onLogin, onAdmin }: {
   useTastieraFisica(true, setRoom, submit, 8, TASTI_CAMERA);
 
   return (
-    <div className="flex flex-col items-center justify-center flex-1 px-6">
-      <div className="flex flex-col items-center mb-10">
-        <div className="p-4 rounded-3xl mb-5" style={{ background:`color-mix(in srgb, var(--primary) 18%, transparent)` }}>
+    <div className="flex flex-col items-center flex-1 px-6 py-4 [&>*:first-child]:mt-auto [&>*:last-child]:mb-auto">
+      <div className="flex flex-col items-center mb-5">
+        <div className="p-3 rounded-3xl mb-3" style={{ background:`color-mix(in srgb, var(--primary) 18%, transparent)` }}>
           <WashingMachine size={36} style={{ color:RED }}/>
         </div>
         <h1 className="text-2xl font-bold mb-1 text-center" style={{ color:fg }}>{t.welcome}</h1>
@@ -51,7 +51,7 @@ export function LoginScreen({ lang, config, onLogin, onAdmin }: {
         </p>
       </div>
 
-      <div className="w-full rounded-2xl px-5 py-4 mb-5 flex items-center justify-between border" style={{ background:surf, borderColor:"var(--border)" }}>
+      <div className="w-full rounded-2xl px-5 py-2.5 mb-3 flex items-center justify-between border" style={{ background:surf, borderColor:"var(--border)" }}>
         <span className="text-sm font-mono" style={{ color:sub }}>{t.room}</span>
         <span className="text-4xl font-mono font-bold tabular-nums" style={{ color:room?fg:`color-mix(in srgb, var(--foreground) 15%, transparent)` }}>
           {normalizeRoom(room) || "—"}
@@ -62,15 +62,16 @@ export function LoginScreen({ lang, config, onLogin, onAdmin }: {
           mette (o cambia) il prefisso senza dover aprire la tastiera. Senza
           configurazione la lettera si scrive da tastiera, come prima. */}
       {(config?.sections ?? []).some((x) => x.active) && (
-        <div className="flex flex-wrap justify-center gap-2 w-full mb-3">
+        <div className="grid gap-1.5 w-full mb-3" style={{ gridTemplateColumns:"repeat(auto-fit, minmax(60px, 1fr))" }}>
           {(config?.sections ?? []).filter((x) => x.active).map((x) => {
             const attiva = /^[A-Za-z]+/.exec(normalizeRoom(room))?.[0] === x.code;
             return (
-              <button key={x.id}
+              <button key={x.id} aria-pressed={attiva}
                 onClick={()=>setRoom((r) => x.code + r.replace(/^[A-Za-z]+/, ""))}
-                className="rounded-xl px-3 h-9 text-sm font-bold transition-all active:scale-95"
+                className="min-w-0 flex flex-col items-center justify-center rounded-xl px-1 min-h-[52px] transition-all active:scale-95"
                 style={attiva ? { background:RED, color:RED_FG } : { background:chip, color:fg }}>
-                {x.code}<span className="ml-1.5 text-[11px] font-medium opacity-70">{x.name}</span>
+                <span className="text-base font-bold leading-tight">{x.code}</span>
+                <span className="text-[10px] font-medium leading-tight text-center opacity-70">{x.name}</span>
               </button>
             );
           })}
@@ -83,17 +84,17 @@ export function LoginScreen({ lang, config, onLogin, onAdmin }: {
             cifra andrebbe persa. Con la forma funzionale si accodano. */}
         {["1","2","3","A", "4","5","6","B", "7","8","9","-"].map((k)=>(
           <button key={k} onClick={()=>setRoom(r=>r.length<8?r+k:r)}
-            className="rounded-2xl h-14 text-xl font-bold transition-all active:scale-95"
+            className="rounded-2xl h-12 text-xl font-bold transition-all active:scale-95"
             style={{ background:chip, color:fg }}>{k}</button>
         ))}
         <button onClick={()=>setRoom(r=>r.slice(0,-1))}
-          className="rounded-2xl h-14 flex items-center justify-center transition-all active:scale-95 col-span-1"
+          className="rounded-2xl h-12 flex items-center justify-center transition-all active:scale-95 col-span-1"
           style={{ background:chip, color:sub }}><Delete size={20}/></button>
         <button onClick={()=>setRoom(r=>r.length<8?r+"0":r)}
-          className="rounded-2xl h-14 text-xl font-bold transition-all active:scale-95 col-span-1"
+          className="rounded-2xl h-12 text-xl font-bold transition-all active:scale-95 col-span-1"
           style={{ background:chip, color:fg }}>0</button>
         <button onClick={submit}
-          className="rounded-2xl h-14 text-xl font-bold transition-all active:scale-95 text-white col-span-2"
+          className="rounded-2xl h-12 text-xl font-bold transition-all active:scale-95 text-white col-span-2"
           style={{ background:room.length>0?RED:chip, color:room.length>0?RED_FG:sub }}>→</button>
       </div>
 
@@ -110,7 +111,7 @@ export function LoginScreen({ lang, config, onLogin, onAdmin }: {
         {t.usaTastiera}
       </p>
 
-      <p className="text-[10px] font-mono mt-6" style={{ color:sub }}>v. {APP_VERSION}</p>
+      <p className="text-[10px] font-mono mt-3" style={{ color:sub }}>v. {APP_VERSION}</p>
     </div>
   );
 }

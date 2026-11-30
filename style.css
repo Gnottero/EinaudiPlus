@@ -833,6 +833,8 @@
 .segmenti { display: flex; flex-wrap: wrap; gap: 2px; padding: 2px; border-radius: 10px; background: var(--secondary); }
 .segmenti > button { flex: 1 1 auto; min-height: 32px; padding: 4px 12px; border: 0; border-radius: 8px; background: transparent; color: var(--foreground); font-size: 13px; font-weight: 500; }
 .segmenti > button[aria-pressed="true"] { background: var(--card); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, .15), 0 0 0 .5px rgba(0, 0, 0, .06); }
+/* Sul tema scuro --card e --secondary quasi coincidono: la voce scelta spariva. */
+.dark .segmenti > button[aria-pressed="true"] { background: #3a3a46; }
 
 /* Riepilogo numerico in cima alle schede */
 .riepilogo { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 20px; }

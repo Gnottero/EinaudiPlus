@@ -1,4 +1,5 @@
-import { X, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
+import { Foglio } from "../resident-shared/Foglio";
 import { usePairs } from "../../hooks";
 import { WashingMachine } from "../../icons";
 import { TIME_SLOTS, DAYS_DATE, monShort, machinesFor, type WeekData } from "../../modello";
@@ -30,7 +31,6 @@ export function SlotDetailSheet({ target, bookings, lang, isPast, onBook, onModi
   const slot     = TIME_SLOTS[target.slotIdx];
   const slotData = bookings[target.dayIdx]?.[target.slotIdx] ?? {};
 
-  const bg       = "var(--background)";
   const fg       = "var(--foreground)";
   const sub      = "var(--gray-accessible-text)";
   const chip     = "var(--secondary)";
@@ -39,24 +39,9 @@ export function SlotDetailSheet({ target, bookings, lang, isPast, onBook, onModi
   const washIds = machinesFor(pairs).washers;
 
   return (
-    <div className="absolute inset-0 z-40 flex items-end" style={{ background:"rgba(0,0,0,0.65)" }} onClick={onClose}>
-      <div className="w-full rounded-t-3xl pb-8 max-h-[92%] overflow-y-auto overscroll-contain" style={{ background:bg }} onClick={(e)=>e.stopPropagation()}>
-        <div className="px-6 pt-5 pb-4 border-b" style={{ borderColor:divC }}>
-          <div className="w-10 h-1 rounded-full mx-auto mb-4" style={{ background: "color-mix(in srgb, var(--foreground) 15%, transparent)" }}/>
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-xs font-mono mb-0.5" style={{ color:sub }}>
-                {t.days[target.dayIdx]} {DAYS_DATE[target.dayIdx]} {monShort(target.dayIdx, t.mesiBrevi)}
-              </p>
-              <p className="text-xl font-mono font-bold" style={{ color:fg }}>{slot.start} – {slot.end}</p>
-            </div>
-            <button onClick={onClose} className="p-2 rounded-xl" style={{ color:sub, background:chip }}>
-              <X size={16}/>
-            </button>
-          </div>
-        </div>
-
-        <div className="px-6 pt-4 flex flex-col gap-2.5">
+    <Foglio titolo={`${slot.start} – ${slot.end}`} chiudi={t.close} onClose={onClose}
+      sopra={`${t.days[target.dayIdx]} ${DAYS_DATE[target.dayIdx]} ${monShort(target.dayIdx, t.mesiBrevi)}`}>
+        <div className="flex flex-col gap-2.5">
           {washIds.map((mid) => {
             const room = slotData[mid];
             const lbl  = mid[2];
@@ -75,7 +60,7 @@ export function SlotDetailSheet({ target, bookings, lang, isPast, onBook, onModi
                   {!room && !isPast && (
                     <button
                       onClick={()=>onBook(mid)}
-                      className="flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition-all active:scale-95 shrink-0"
+                      className="flex items-center gap-1.5 rounded-xl px-4 min-h-[44px] text-sm font-semibold transition-all active:scale-95 shrink-0"
                       style={{ background:`color-mix(in srgb, ${GREEN} 12%, transparent)`, color:GREEN_T }}>
                       <Plus size={11}/>{t.book}
                     </button>
@@ -85,13 +70,13 @@ export function SlotDetailSheet({ target, bookings, lang, isPast, onBook, onModi
                   <div className="flex gap-2 mt-3">
                     <button
                       onClick={()=>onModify(mid, room)}
-                      className="flex-1 rounded-xl py-2 text-xs font-semibold transition-all active:scale-95"
+                      className="flex-1 rounded-xl min-h-[44px] text-sm font-semibold transition-all active:scale-95"
                       style={{ background:`color-mix(in srgb, var(--primary) 15%, transparent)`, color:RED }}>
                       {t.modify}
                     </button>
                     <button
                       onClick={()=>onDelete(mid)}
-                      className="flex-1 rounded-xl py-2 text-xs font-semibold transition-all active:scale-95 border"
+                      className="flex-1 rounded-xl min-h-[44px] text-sm font-semibold transition-all active:scale-95 border"
                       style={{ background:"transparent", borderColor:"var(--border)", color:OOS_T }}>
                       {t.delete}
                     </button>
@@ -101,7 +86,6 @@ export function SlotDetailSheet({ target, bookings, lang, isPast, onBook, onModi
             );
           })}
         </div>
-      </div>
-    </div>
+    </Foglio>
   );
 }

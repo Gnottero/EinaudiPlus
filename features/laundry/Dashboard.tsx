@@ -16,7 +16,7 @@ import {
 } from "../../modello";
 import { T, errMsg, type Lang } from "../../i18n";
 import {
-  RED, GREEN, ORANGE,
+  RED, RED_FG, GREEN, ORANGE,
   GREEN_T, YELLOW_T, OOS_T, ORANGE_T, type Theme,
 } from "../../tema";
 
@@ -345,14 +345,10 @@ export const Dashboard = memo(function Dashboard({ lang, week, status, roomNumbe
                 stesso giorno. La pastiglia rossa qui sopra ha gia' detto che
                 si e' sopra quota: il pulsante non ha bisogno di ripeterlo. */}
             <button onClick={onGoDay}
-              className="w-full flex items-center justify-center gap-2 py-3 border-t transition-colors"
-              style={{
-                borderColor:div,
-                background:`color-mix(in srgb, ${GREEN} 10%, transparent)`,
-                color:GREEN_T,
-              }}>
-              <Plus size={14}/>
-              <span className="text-sm font-bold">
+              className="w-full flex items-center justify-center gap-2 min-h-[52px]"
+              style={{ background:RED, color:RED_FG }}>
+              <Plus size={18}/>
+              <span className="text-base font-bold">
                 {activeBookings.length === 0 ? t.bookSlot : t.bookAnother}
               </span>
             </button>

@@ -35,8 +35,8 @@ q -t -c "select (select count(*) from conference_event where section_id = 1)::te
 q -t -c "select app_theme_get(1::smallint) || linen_change_current(1::smallint)" | grep -q "halloweenpiccolo" && echo "  ok    tema e ancora cambio biancheria migrati alla sezione V" || { echo "  FAIL tema/ancora"; exit 1; }
 q -t -c "select count(*) from linen_change_skip where section_id = 1" | grep -q 1 && echo "  ok    salti migrati" || { echo "  FAIL salti"; exit 1; }
 q -q < supabase/permessi.sql >/dev/null
-run_assert() { # $1 = etichetta
-  local out; out=$(q -q < tests/sql/sezioni.assert.sql 2>&1) || { echo "$out" | grep -E "FAIL|ERROR"; echo "$1: FALLITO"; exit 1; }
+run_assert() { # $1 = etichetta, $2 = file di asserzioni
+  local out; out=$(q -q < "tests/sql/${2:-sezioni.assert.sql}" 2>&1) || { echo "$out" | grep -E "FAIL|ERROR"; echo "$1: FALLITO"; exit 1; }
   echo "  $(echo "$out" | grep -c 'NOTICE:  ok') asserzioni ok"; echo "$1: PASSATO"
 }
 run_assert UPGRADE
@@ -46,4 +46,12 @@ fresh; base
 q -q -1 < supabase/sezioni.sql >/dev/null
 q -q < supabase/permessi.sql >/dev/null
 run_assert REBUILD
+
+echo "== collegio (cinque sezioni, migrazione 064) =="
+fresh; base
+q -q -1 < supabase/sezioni.sql >/dev/null
+q -q -1 < supabase/migrations/064-sezioni-collegio.sql >/dev/null
+q -q -1 < supabase/migrations/064-sezioni-collegio.sql >/dev/null   # idempotente
+q -q < supabase/permessi.sql >/dev/null
+run_assert COLLEGIO collegio.assert.sql
 docker rm -f "$NAME" >/dev/null 2>&1
