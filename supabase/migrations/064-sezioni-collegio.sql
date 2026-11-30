@@ -3,8 +3,8 @@
 --
 -- ⚠️ INTERVALLI DI CAMERE E NUMERO DI LAVATRICI SONO PROVVISORI: non sono dati
 -- veri. Tre piani (101-150, 201-250, 301-350) e tre coppie per lavanderia, da
--- correggere dal pannello (scheda Sezioni, superadmin). Po e Mole partono con
--- una lavanderia in comune.
+-- correggere dal pannello (scheda Sezioni, superadmin). Ogni sezione parte con
+-- la propria lavanderia; la condivisione si imposta dagli intervalli.
 --
 -- Idempotente: una sezione con la stessa lettera o lo stesso nome non si tocca.
 
@@ -18,8 +18,8 @@ begin
     select * from (values
       (1, 'C', 'Crocetta',  'crocetta',  'Lavanderia Crocetta',  array['#f97316','#eab308','#22c55e']),
       (2, 'S', 'San Paolo', 'san-paolo', 'Lavanderia San Paolo', array['#ef4444','#3b82f6','#a855f7']),
-      (3, 'P', 'Po',        'po-mole',   'Lavanderia Po e Mole', array['#14b8a6','#ec4899','#f97316']),
-      (4, 'M', 'Mole',      'po-mole',   'Lavanderia Po e Mole', array['#eab308','#22c55e','#3b82f6'])
+      (3, 'P', 'Po',        'po',        'Lavanderia Po', array['#14b8a6','#ec4899','#f97316']),
+      (4, 'M', 'Mole',      'mole',      'Lavanderia Mole', array['#eab308','#22c55e','#3b82f6'])
     ) as t(ord, code, name, slug, lav_name, colori)
     order by ord
   loop
