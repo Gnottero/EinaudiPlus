@@ -15,5 +15,5 @@ export const actions = {
   sectionDelete: ({ body }) => adminDeleteSection({ id: body.id }),
   sectionSetRanges: ({ body }) => adminSetRanges({ id: body.id, ranges: body.ranges }),
   laundryCreate: ({ body }) => adminCreateLaundry({ slug: body.slug, name: body.name, pairs: body.pairs }),
-  laundryUpdate: ({ body }) => adminUpdateLaundry({ id: body.id, name: body.name, pairs: body.pairs }),
+  laundryUpdate: ({ body }) => adminUpdateLaundry({ id: body.id, name: body.name, pairs: body.pairs, slotLen: body.slot_len }),
 };

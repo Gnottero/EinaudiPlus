@@ -145,6 +145,12 @@ function parsePairs(v) {
   return p;
 }
 
+function parseSlotLen(v) {
+  const n = parseIntInRange(v, 30, 180);
+  if (n === null) throw new ValidationError("durata del turno: da 30 a 180 minuti");
+  return n;
+}
+
 export async function adminCreateLaundry({ slug, name, pairs }, { sectionsRepository, invalidate }) {
   const s = String(slug ?? "").trim().toLowerCase();
   if (!SLUG.test(s)) throw new ValidationError("identificativo: lettere minuscole, numeri e trattini (2-31)");
@@ -153,13 +159,14 @@ export async function adminCreateLaundry({ slug, name, pairs }, { sectionsReposi
   return res;
 }
 
-export async function adminUpdateLaundry({ id, name, pairs }, { sectionsRepository, invalidate }) {
+export async function adminUpdateLaundry({ id, name, pairs, slotLen }, { sectionsRepository, invalidate }) {
   const lid = parseIntInRange(id, 1, 32767);
   if (lid === null) throw new ValidationError('campo "id" non valido');
   const res = await sectionsRepository.updateLaundry({
     id: lid,
     name: name === undefined || name === null ? null : parseName(name, "nome"),
     pairs: pairs === undefined || pairs === null ? null : parsePairs(pairs),
+    slotLen: slotLen === undefined || slotLen === null ? null : parseSlotLen(slotLen),
   });
   invalidate();
   return res;

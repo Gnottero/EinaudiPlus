@@ -28,7 +28,7 @@ export const sectionsRepository = {
   async resourceActors({ kind, id }) {
     return rpc("resource_actors", { p_kind: kind, p_id: id });
   },
-  async updateLaundry({ id, name, pairs }) {
-    return rpc("laundry_admin_update", { p_id: id, p_name: name, p_pairs: pairs });
+  async updateLaundry({ id, name, pairs, slotLen }) {
+    return rpc("laundry_admin_update", { p_id: id, p_name: name, p_pairs: pairs, p_slot_len: slotLen });
   },
 };

@@ -41,7 +41,7 @@ const RISORSE: { key: SharedKey; label: string }[] = [
 ];
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
-type Lavanderia = { id: number; slug: string; name: string; pairs: number };
+type Lavanderia = { id: number; slug: string; name: string; pairs: number; slot_len: number };
 
 const FUNZIONI: { key: string; label: string }[] = [
   { key: "laundry", label: "Lavanderia" },
@@ -154,7 +154,7 @@ export function SezioniTab({ role }: { role: Role | null }) {
   const [bozzaFunzioni, setBozzaFunzioni] = useState<Record<number, Record<string, boolean>>>({});
   const [bozzaNome, setBozzaNome] = useState<Record<number, string>>({});
   const [bozzaRanges, setBozzaRanges] = useState<Record<number, Range[]>>({});
-  const [bozzaLav, setBozzaLav] = useState<Record<number, { name: string; pairs: number }>>({});
+  const [bozzaLav, setBozzaLav] = useState<Record<number, { name: string; pairs: number; slot: string }>>({});
 
   // Nuova sezione / nuova lavanderia (solo superadmin).
   const [nuova, setNuova] = useState<{ code: string; name: string; features: Record<string, boolean>; ranges: Range[] }>(
@@ -346,17 +346,25 @@ export function SezioniTab({ role }: { role: Role | null }) {
           {titolo("Lavanderie", "Da 1 a 8 coppie lavatrice/asciugatrice: la lavatrice A prenota in automatico l'asciugatrice A, e così via. Una lavanderia può servire più sezioni.")}
           <div style={{ display: "grid", gap: 14 }}>
             {lavanderieVisibili.map((l) => {
-              const b = bozzaLav[l.id] ?? { name: l.name, pairs: l.pairs };
+              const b = bozzaLav[l.id] ?? { name: l.name, pairs: l.pairs, slot: String(l.slot_len) };
               const condivisa = sezioniDiLavanderia(l.id);
-              const sporca = b.name.trim() !== l.name || b.pairs !== l.pairs;
+              const slotNum = Number(b.slot);
+              const slotOk = Number.isInteger(slotNum) && slotNum >= 30 && slotNum <= 180;
+              const sporca = (b.name.trim() !== l.name || b.pairs !== l.pairs || slotNum !== l.slot_len) && slotOk;
               return (
                 <div key={l.id} className="adm-form" style={{ alignItems: "center" }}>
                   <input style={S.input} value={b.name} maxLength={60}
                          onChange={(e) => setBozzaLav({ ...bozzaLav, [l.id]: { ...b, name: e.target.value } })} />
                   <Contatore valore={b.pairs} onChange={(n) => setBozzaLav({ ...bozzaLav, [l.id]: { ...b, pairs: n } })} />
                   <span style={{ fontSize: 12, ...S.sub }}>{testoMacchine(b.pairs)}</span>
+                  <label style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, ...S.sub }}>
+                    Turno
+                    <input style={{ ...S.input, width: 64, textAlign: "center" }} inputMode="numeric" aria-label="Durata del turno in minuti"
+                           value={b.slot} onChange={(e) => setBozzaLav({ ...bozzaLav, [l.id]: { ...b, slot: e.target.value.replace(/\D/g, "") } })} />
+                    min
+                  </label>
                   <button style={sporca ? primario : S.btn} disabled={busy || !sporca}
-                    onClick={() => esegui(() => call("laundryUpdate", { id: l.id, name: b.name, pairs: b.pairs }), "Lavanderia salvata.")}>
+                    onClick={() => esegui(() => call("laundryUpdate", { id: l.id, name: b.name, pairs: b.pairs, slot_len: slotNum }), "Lavanderia salvata.")}>
                     Salva
                   </button>
                   <span style={{ fontSize: 12, ...S.sub, flexBasis: "100%" }}>

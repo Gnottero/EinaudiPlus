@@ -1,6 +1,7 @@
-import { memo, useState } from "react";
-import { Printer } from "lucide-react";
-import { useMediaQuery } from "../../hooks";
+import { memo, useState, useEffect, useRef } from "react";
+import { Printer, AlertTriangle } from "lucide-react";
+import { usePairs } from "../../hooks";
+import { fasciaDi, riassuntoTurno } from "./turni";
 import { useSlotActions } from "./hooks";
 import { BookModal, type BookTarget } from "./BookModal";
 import { ModifyModal, type ModifyTarget } from "./ModifyModal";
@@ -8,10 +9,9 @@ import { SlotDetailSheet, type SlotDetailTarget } from "./SlotDetailSheet";
 import { FoglioSettimana } from "./FoglioSettimana";
 import { IntestazioneVista } from "./IntestazioneVista";
 import { Toast } from "../../panels/Toast";
-import { TIME_SLOTS, TODAY_DOW, CUR_SLOT, PREV_SLOT, DAYS_DATE, isPastBooking, ORDINE_GIORNI, RANGO_GIORNI, ANTEPRIMA_LUNEDI, type WeekData, type StatusData } from "../../modello";
+import { TIME_SLOTS, TODAY_DOW, CUR_SLOT, DAYS_DATE, isPastBooking, machinesFor, ORDINE_GIORNI, RANGO_GIORNI, ANTEPRIMA_LUNEDI, type WeekData, type StatusData } from "../../modello";
 import { T, type Lang } from "../../i18n";
-import { pianoDi, colorePiano } from "../../piani";
-import { RED, RED_FG, ORANGE, type Theme } from "../../tema";
+import { RED, RED_FG, ORANGE_T, OOS_C, OOS_T, GREEN, GREEN_T, type Theme } from "../../tema";
 
 // ─── Week Overview ─────────────────────────────────────────────────────────────
 
@@ -31,33 +31,21 @@ export const WeekOverview = memo(function WeekOverview({ lang, week, status, roo
 
   const fg  = "var(--foreground)";
   const sub = "var(--gray-accessible-text)";
-  const div = "var(--border)";
-  const hdr = "var(--muted)";
+  const colonne = `46px repeat(7, minmax(0, 1fr))`;
 
-  // Le colonne si dividono la larghezza disponibile, su qualunque schermo.
-  //
-  // Su mobile avevano larghezza fissa (68px) e la griglia scorreva in
-  // orizzontale: sette giorni da 68 più la colonna delle ore fanno 524px, e su
-  // un telefono da 375 restavano fuori sabato e DOMENICA. Fuori dallo schermo,
-  // senza niente che lo dicesse: la settimana sembrava finire il venerdì, e la
-  // domenica la trovava solo chi provava a trascinare per curiosità. È il
-  // giorno in cui la lavanderia è più libera, per giunta.
-  //
-  // Adesso i sette giorni ci stanno sempre. Il prezzo è che su 375px ogni
-  // colonna vale ~48px e le pastiglie con la camera sono piccole — ma una
-  // pastiglia piccola si legge, un giorno fuori schermo no.
-  const isDesktop = useMediaQuery("(min-width: 768px)");
+  // Sette colonne sempre tutte in vista, anche a 375px. Una cella dice una
+  // cosa sola — quante lavatrici sono libere, o "tua" — e il dettaglio (chi,
+  // quale macchina) si apre toccandola: coi numeri di camera dentro, a 8px,
+  // la griglia non si leggeva.
+  const washIds = machinesFor(usePairs()).washers;
 
-  // La colonna delle ore si stringe su mobile: ogni pixel che le si toglie è
-  // un pixel che va ai giorni, ed è la parte che si legge meno.
-  const TIME_W = isDesktop ? 60 : 38;
-  const ROW_H  = isDesktop ? 76 : 60;
-
-  const dayCol = { flex: "1 1 0", minWidth: 0 } as const;
-
-  const fsDay   = isDesktop ? "text-[11px]" : "text-[9px]";
-  const fsSlot  = isDesktop ? "text-[11px]" : "text-[9px]";
-  const fsChip  = isDesktop ? "text-[11px]" : "text-[8px]";
+  // Si apre sul turno di adesso, non sulle 07:00.
+  const scorri = useRef<HTMLDivElement>(null);
+  const rigaAdesso = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const box = scorri.current, riga = rigaAdesso.current;
+    if (box && riga) box.scrollTop = Math.max(0, riga.offsetTop - box.clientHeight / 3);
+  }, []);
 
   function confirmBooking(room: string) {
     if (!target) return;
@@ -79,10 +67,7 @@ export const WeekOverview = memo(function WeekOverview({ lang, week, status, roo
     return clearSlot(dayIdx, slotIdx, mid, room);
   }
 
-  // Nessun tetto di larghezza: la griglia ha sette colonne e piu' spazio ha,
-  // piu' e' leggibile. Limitandola qui, il contenitore esterno resterebbe
-  // vuoto ai lati — che era esattamente il problema.
-  return (
+    return (
     <div className="flex flex-col h-full w-full">
       {toast      && <Toast msg={toast} onClose={closeToast} undo={toastUndo ? { label: t.cancel, onUndo: toastUndo } : undefined}/>}
       {target     && <BookModal target={target} bookings={week} status={status} isDark={false} lang={lang} myRoom={sessionRoom} isAdmin={isAdmin} onConfirm={confirmBooking} onClose={()=>setTarget(null)}/>}
@@ -126,101 +111,81 @@ export const WeekOverview = memo(function WeekOverview({ lang, week, status, roo
           </button>
         )}/>
 
-      <div className="flex-1 overflow-auto">
-        <div style={{ width: "100%" }}>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 pb-2 text-xs shrink-0" style={{ color:sub }}>
+        <Voce colore={`color-mix(in srgb, ${GREEN} 35%, transparent)`} testo={t.libereBreve} numero={2}/>
+        <Voce colore={RED} testo={t.legendaTua}/>
+        <Voce colore="var(--secondary)" testo={t.legendaPiena} numero="–"/>
+        <span className="w-full">{t.toccaTurno}</span>
+      </div>
 
-          <div className="flex" style={{ position:"sticky", top:0, zIndex:3, background:hdr, borderBottom:`1px solid ${div}` }}>
-            <div style={{ width:TIME_W, flexShrink:0, position:"sticky", left:0, zIndex:4, background:hdr }}
-              className="flex items-end justify-center pb-2">
-              <span className={`${fsDay} font-mono uppercase`} style={{ color:sub }}>{t.now}</span>
-            </div>
-            {ORDINE_GIORNI.map((giorno) => {
-              const isToday = giorno===TODAY_DOW;
-              const isPast  = RANGO_GIORNI[giorno]<RANGO_GIORNI[TODAY_DOW];
-              // Il lunedì spostato in fondo durante l'anteprima è l'unico
-              // giorno la cui data non segue in ordine quella prima: lo dice
-              // anche a parole, non solo con la posizione, perché una griglia
-              // che scorre in orizzontale sul telefono può nascondere che
-              // l'ultima colonna non è "domenica + 1".
-              const prossima = giorno===0 && ANTEPRIMA_LUNEDI;
-              return (
-                <div key={giorno} className="flex flex-col items-center py-2 gap-0.5" style={dayCol}>
-                  <span className={`${fsDay} font-mono uppercase`} style={{ color:prossima?ORANGE:isToday?RED:isPast?`color-mix(in srgb, var(--muted-foreground) 40%, transparent)`:sub }}>{t.days[giorno]}</span>
-                  <div className={`${isDesktop ? "w-8 h-8" : "w-7 h-7"} rounded-full flex items-center justify-center`} style={{ background:isToday?RED:"transparent" }}>
-                    <span className="text-sm font-bold" style={{ color:prossima?ORANGE:isToday?RED_FG:isPast?`color-mix(in srgb, var(--muted-foreground) 40%, transparent)`:sub }}>{DAYS_DATE[giorno]}</span>
-                  </div>
-                  {prossima && (
-                    <span className={`${isDesktop ? "text-[9px]" : "text-[7px]"} font-bold uppercase tracking-wide text-center leading-none`} style={{ color:ORANGE }}>
-                      {t.prossimaSettimana}
-                    </span>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-
-          {TIME_SLOTS.map((slot, si) => (
-            <div key={slot.start} className="flex" style={{ borderBottom:`1px solid ${div}` }}>
-              <div style={{ width:TIME_W, flexShrink:0, position:"sticky", left:0, zIndex:1, background:hdr, minHeight:ROW_H }}
-                className="flex items-start justify-end pr-2 pt-1.5">
-                <span className={`${fsSlot} font-mono tabular-nums`} style={{ color:sub }}>{slot.start}</span>
+      <div ref={scorri} className="relative flex-1 overflow-y-auto px-2 pb-6">
+        <div className="grid gap-1 sticky top-0 z-[2] py-1" style={{ gridTemplateColumns:colonne, background:"var(--background)" }}>
+          <span/>
+          {ORDINE_GIORNI.map((giorno) => {
+            const isToday = giorno===TODAY_DOW;
+            const isPast  = RANGO_GIORNI[giorno]<RANGO_GIORNI[TODAY_DOW];
+            // Il lunedì spostato in fondo durante l'anteprima è l'unico giorno
+            // la cui data non segue quella prima: lo dice anche a parole.
+            const prossima = giorno===0 && ANTEPRIMA_LUNEDI;
+            return (
+              <div key={giorno} className="flex flex-col items-center py-1 rounded-xl"
+                style={{ background:isToday?RED:"transparent", color:isToday?RED_FG:prossima?ORANGE_T:fg, opacity:isPast?0.45:1 }}>
+                <span className="text-[11px] font-medium leading-tight">{t.days[giorno]}</span>
+                <span className="text-base font-bold leading-tight tabular-nums">{DAYS_DATE[giorno]}</span>
+                {prossima && <span className="text-[7px] font-bold uppercase text-center leading-none">{t.prossimaSettimana}</span>}
               </div>
+            );
+          })}
+        </div>
 
+        {TIME_SLOTS.map((slot, si) => (
+          <div key={slot.start} ref={si===CUR_SLOT ? rigaAdesso : undefined}>
+            {(si === 0 || fasciaDi(si) !== fasciaDi(si - 1)) && (
+              <h3 className="text-sm font-bold mt-3 mb-1 px-1" style={{ color:fg }}>{t.fasce[fasciaDi(si)]}</h3>
+            )}
+            <div className="grid gap-1 mb-1" style={{ gridTemplateColumns:colonne }}>
+              <span className="self-center text-right pr-1 text-xs tabular-nums"
+                style={{ color:si===CUR_SLOT?RED:sub, fontWeight:si===CUR_SLOT?700:500 }}>{slot.start}</span>
               {ORDINE_GIORNI.map((dayIdx) => {
-                const dayData  = week[dayIdx] ?? {};
-                const slotData = dayData[si] ?? {};
-                const rooms    = Object.entries(slotData);
-                const isToday  = dayIdx===TODAY_DOW;
-                const isPastDay= RANGO_GIORNI[dayIdx]<RANGO_GIORNI[TODAY_DOW];
-                const isCur    = isToday && si===CUR_SLOT;
-                const isPrevSl = isToday && si===PREV_SLOT;
-                const isPast   = isPastDay || (isToday && si<CUR_SLOT);
-                // Un turno passato resta apribile solo se c'e' gia' qualcuno
-                // dentro: e' l'unico modo di raggiungere "Elimina" da questa
-                // vista per un turno che non c'e' piu' nell'elenco attivo
-                // della Dashboard. Una cella passata e vuota invece non porta
-                // a niente: non si puo' prenotare nel passato.
-                const apribile = !isPast || rooms.length > 0;
-
+                const prenotate = week[dayIdx]?.[si];
+                const { libere, guaste, mie } = riassuntoTurno(prenotate, status, washIds, sessionRoom);
+                const isCur  = dayIdx===TODAY_DOW && si===CUR_SLOT;
+                const isPast = RANGO_GIORNI[dayIdx]<RANGO_GIORNI[TODAY_DOW] || (dayIdx===TODAY_DOW && si<CUR_SLOT);
+                const occupate = Object.keys(prenotate ?? {}).length;
+                // Passato e vuoto: niente da fare. Passato e occupato si apre,
+                // per poter cancellare.
+                const apribile = !isPast || occupate > 0;
+                const contenuto = mie ? t.tu : isPast ? (occupate ? "•" : "") : libere ? libere : guaste ? <AlertTriangle size={14}/> : "–";
+                const aspetto =
+                  mie ? { background:RED, color:RED_FG }
+                  : isPast ? { background:occupate ? "var(--secondary)" : "transparent", color:sub }
+                  // Piu' libere, verde piu' pieno: la settimana si legge a colpo d'occhio.
+                  : libere ? { background:`color-mix(in srgb, ${GREEN} ${Math.round(10 + 28 * libere / washIds.length)}%, transparent)`, color:GREEN_T }
+                  : guaste ? { background:`color-mix(in srgb, ${OOS_C} 12%, transparent)`, color:OOS_T }
+                  : { background:"var(--secondary)", color:sub };
                 return (
-                  <button key={dayIdx}
-                    onClick={()=>{ if(apribile) setSlotDetail({ dayIdx, slotIdx:si }); }}
-                    className={`relative flex flex-col justify-start pt-1 gap-0.5 text-left transition-colors border-l ${isDesktop ? "px-1.5 hover:brightness-95" : "px-1"}`}
-                    style={{ ...dayCol, minHeight:ROW_H, background:isCur?`color-mix(in srgb, var(--primary) 8%, transparent)`:isPrevSl?`color-mix(in srgb, var(--chart-4) 5%, transparent)`:"transparent", borderColor:div, opacity:isPast?0.38:1, cursor:apribile?"pointer":"default" }}>
-                    {isCur    && <div className="absolute left-0 top-0 bottom-0 w-0.5" style={{ background:RED }}/>}
-                    {isPrevSl && <div className="absolute left-0 top-0 bottom-0 w-0.5" style={{ background:ORANGE }}/>}
-                    {rooms.map(([mid, room]) => {
-                      const isMe = !!sessionRoom && room === sessionRoom;
-                      // Vedi DaySchedule: anche sulla propria camera si vede
-                      // il piano, molto piu' saturo, invece del rosso pieno
-                      // che si confondeva col resto dell'app. Il rosso resta
-                      // solo dove non c'e' un piano riconoscibile.
-                      const piano = pianoDi(room);
-                      return (
-                        <div key={mid} className={`rounded-md flex items-center gap-1 w-full border ${isDesktop ? "px-1.5 py-1" : "px-1 py-0.5"}`}
-                          style={{
-                            // Mescolato col bianco (vedi DaySchedule): resta un
-                            // pastello chiaro qualunque sia il colore del piano
-                            // o il tema, cosi' il numero nero sotto si legge
-                            // sempre — mescolato con var(--secondary) restava
-                            // scuro in tema scuro, e il nero ci si perdeva.
-                            background: piano ? `color-mix(in srgb, ${colorePiano(piano)} ${isMe?72:32}%, white)` : isMe ? RED : "var(--secondary)",
-                            borderColor: piano ? colorePiano(piano) : isMe ? RED : "var(--border)",
-                          }}>
-                          <span className={`${fsChip} font-mono font-bold shrink-0`} style={{ color:piano?"#111":isMe?RED_FG:sub }}>{mid[2]}</span>
-                          {/* Nero, non il colore del piano: colorato si leggeva
-                              male sui piani chiari (il giallo su se stesso). */}
-                          <span className={`${fsChip} font-mono truncate`} style={{ color:piano?"#111":isMe?RED_FG:fg }}>{room}</span>
-                        </div>
-                      );
-                    })}
+                  <button key={dayIdx} disabled={!apribile}
+                    onClick={() => setSlotDetail({ dayIdx, slotIdx:si })}
+                    aria-label={`${t.days[dayIdx]} ${DAYS_DATE[dayIdx]} ${slot.start}: ${mie ? t.legendaTua : libere ? `${libere} ${t.libereBreve}` : guaste ? t.guastaBreve : t.legendaPiena}`}
+                    className="min-w-0 h-11 rounded-lg flex items-center justify-center text-base font-bold tabular-nums border-2 transition-all active:scale-95"
+                    style={{ ...aspetto, borderColor:isCur ? RED : "transparent", opacity:isPast ? 0.5 : 1, cursor:apribile?"pointer":"default" }}>
+                    {contenuto}
                   </button>
                 );
               })}
             </div>
-          ))}
-        </div>
+          </div>
+        ))}
       </div>
     </div>
   );
 });
+
+function Voce({ colore, testo, numero }: { colore: string; testo: string; numero?: number | string }) {
+  return (
+    <span className="flex items-center gap-1.5">
+      <span aria-hidden="true" className="size-4 rounded flex items-center justify-center text-[10px] font-bold" style={{ background:colore }}>{numero}</span>
+      {testo}
+    </span>
+  );
+}

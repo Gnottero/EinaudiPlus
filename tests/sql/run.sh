@@ -26,6 +26,8 @@ q -q -1 < supabase/migrations/062-sezioni-ux.sql >/dev/null
 q -q -1 < supabase/migrations/062-sezioni-ux.sql >/dev/null   # idempotente
 q -q -1 < supabase/migrations/063-eventi-e-rimozione-sezione.sql >/dev/null
 q -q -1 < supabase/migrations/063-eventi-e-rimozione-sezione.sql >/dev/null   # idempotente
+q -q -1 < supabase/migrations/065-durata-turno.sql >/dev/null
+q -q -1 < supabase/migrations/065-durata-turno.sql >/dev/null   # idempotente
 q -t -c "select 'backfill: ' || (select string_agg(room, ',' order by id) from laundry_booking)" | grep -q "V112,V21-b,DIREZIONE" && echo "  ok    backfill V + DIREZIONE intatta"
 q -t -c "select 'bike: ' || (select string_agg(room, ',' order by room) from bike)" | grep -q "V007,V112" && echo "  ok    backfill bici"
 q -t -c "select 1 from space_booking where name = 'V112'" | grep -q 1 && echo "  ok    backfill nome sala = camera"
@@ -35,8 +37,8 @@ q -t -c "select (select count(*) from conference_event where section_id = 1)::te
 q -t -c "select app_theme_get(1::smallint) || linen_change_current(1::smallint)" | grep -q "halloweenpiccolo" && echo "  ok    tema e ancora cambio biancheria migrati alla sezione V" || { echo "  FAIL tema/ancora"; exit 1; }
 q -t -c "select count(*) from linen_change_skip where section_id = 1" | grep -q 1 && echo "  ok    salti migrati" || { echo "  FAIL salti"; exit 1; }
 q -q < supabase/permessi.sql >/dev/null
-run_assert() { # $1 = etichetta
-  local out; out=$(q -q < tests/sql/sezioni.assert.sql 2>&1) || { echo "$out" | grep -E "FAIL|ERROR"; echo "$1: FALLITO"; exit 1; }
+run_assert() { # $1 = etichetta, $2 = file di asserzioni
+  local out; out=$(q -q < "tests/sql/${2:-sezioni.assert.sql}" 2>&1) || { echo "$out" | grep -E "FAIL|ERROR"; echo "$1: FALLITO"; exit 1; }
   echo "  $(echo "$out" | grep -c 'NOTICE:  ok') asserzioni ok"; echo "$1: PASSATO"
 }
 run_assert UPGRADE
@@ -44,6 +46,24 @@ run_assert UPGRADE
 echo "== rebuild (file consolidati) =="
 fresh; base
 q -q -1 < supabase/sezioni.sql >/dev/null
+q -q -1 < supabase/migrations/065-durata-turno.sql >/dev/null
 q -q < supabase/permessi.sql >/dev/null
 run_assert REBUILD
+
+echo "== collegio su database aggiornato (061 -> 064) =="
+fresh; base
+q -q < tests/sql/legacy-seed.sql >/dev/null
+for m in 061-sezioni 062-sezioni-ux 063-eventi-e-rimozione-sezione 064-sezioni-collegio 065-durata-turno; do q -q -1 < supabase/migrations/$m.sql >/dev/null; done
+q -q < supabase/permessi.sql >/dev/null
+# il seed ha gia' prenotazioni: le asserzioni partono da lavanderie libere
+q -q -c "delete from laundry_booking; delete from space_booking" >/dev/null
+run_assert "COLLEGIO UPGRADE" collegio.assert.sql
+
+echo "== collegio (cinque sezioni, migrazione 064) =="
+fresh; base
+q -q -1 < supabase/sezioni.sql >/dev/null
+q -q -1 < supabase/migrations/064-sezioni-collegio.sql >/dev/null
+q -q -1 < supabase/migrations/064-sezioni-collegio.sql >/dev/null   # idempotente
+q -q < supabase/permessi.sql >/dev/null
+run_assert COLLEGIO collegio.assert.sql
 docker rm -f "$NAME" >/dev/null 2>&1

@@ -38,7 +38,7 @@ export interface Section {
 
 export interface SectionConfig {
   sections: Section[];
-  laundries: { id: number; slug: string; name: string; pairs: number }[];
+  laundries: { id: number; slug: string; name: string; pairs: number; slot_len: number }[];
 }
 
 /** La camera dichiarata su questo dispositivo. */

@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
-import { AlertTriangle, X, Delete, Wind } from "lucide-react";
+import { AlertTriangle, Delete, Wind } from "lucide-react";
+import { Foglio } from "../resident-shared/Foglio";
 import { WashingMachine } from "../../icons";
 import { usePairs, useTastieraFisica, TASTI_CAMERA } from "../../hooks";
 import { useInvio } from "./hooks";
@@ -23,33 +24,31 @@ export function BookModal({ target, bookings, status = {}, myRoom, lang, isAdmin
   const [selMachine, setSelMachine] = useState<string | null>(
     target.machineId !== "?" ? target.machineId : null
   );
+  // `prefillRoom` c'è solo quando si arriva da "Modifica stanza": li' si va
+  // dritti al tastierino. Altrimenti chi ha una camera arriva gia' alla
+  // conferma "per me": un tocco in meno, e "per qualcun altro" resta li' sotto.
+  const daModifica = target.prefillRoom !== undefined;
+  const firstStep =
+    target.machineId === "?" ? "pick"
+    : daModifica || !myRoom   ? "input"
+    : "confirm";
+  const [step, setStep] = useState<"pick"|"input"|"confirm">(firstStep);
   // Chi corregge una camera della propria sezione vede solo le cifre: la
   // lettera di sezione si rimette da sola (vedi completeRoom).
   const [typedRoom, setRoom] = useState(() => {
+    if (!daModifica) return myRoom ?? "";
     const pre = target.prefillRoom ?? "";
     const own = parseRoom(myRoom), p = parseRoom(pre);
     return own && p && own.code === p.code ? pre.slice(own.code.length) : pre;
   });
   const room = completeRoom(typedRoom, myRoom);
-
-  // `prefillRoom` c'è solo quando si arriva da "Modifica stanza" su una
-  // prenotazione che esiste già. Lì la domanda "per chi è?" è fuori luogo: la
-  // risposta è "per qualcun altro" per definizione — se fosse la tua non
-  // staresti cambiando il numero — e costringeva a un tocco in più per
-  // arrivare al tastierino, che è l'unica cosa che si voleva aprire.
-  const daModifica = target.prefillRoom !== undefined;
-  const firstStep =
-    target.machineId === "?" ? "pick"
-    : daModifica              ? "input"
-    : myRoom                  ? "owner"
-    : "input";
-  const [step, setStep] = useState<"pick"|"owner"|"input"|"confirm">(firstStep);
+  const perMe = !daModifica && !!myRoom && room === myRoom;
+  const perDirezione = room === api.DIREZIONE;
 
   const slot      = TIME_SLOTS[target.slotIdx];
   const dayIdx    = target.dayIdx ?? TODAY_DOW;
   const taken     = new Set(Object.keys(bookings[dayIdx]?.[target.slotIdx] ?? {}));
 
-  const bg   = "var(--background)";
   const fg   = "var(--foreground)";
   const sub  = "var(--gray-accessible-text)";
   const chip = "var(--secondary)";
@@ -117,17 +116,25 @@ export function BookModal({ target, bookings, status = {}, myRoom, lang, isAdmin
   // l'utente sta guardando: il pulsante rosso.
   useInvio(step === "confirm", useCallback(() => onConfirm(room), [onConfirm, room]));
 
+  function altraCamera() { setRoom(""); setStep("input"); }
+  function indietro() {
+    if (!daModifica && myRoom) { setRoom(myRoom); setStep("confirm"); }
+    else if (target.machineId === "?") setStep("pick");
+    else onClose();
+  }
+
   return (
-    <div className="absolute inset-0 z-40 flex items-end" style={{ background:"rgba(0,0,0,0.65)" }} onClick={onClose}>
-      <div className="w-full rounded-t-3xl p-6 pb-8 max-h-[92%] overflow-y-auto overscroll-contain" style={{ background:bg }} onClick={(e)=>e.stopPropagation()}>
-        <div className="w-10 h-1 rounded-full mx-auto mb-5" style={{ background: "color-mix(in srgb, var(--foreground) 15%, transparent)" }}/>
-        <div className="flex items-center justify-between mb-5">
-          <div>
-            <p className="text-xs font-mono mb-0.5" style={{ color:sub }}>{t.days[dayIdx]} {DAYS_DATE[dayIdx]} {monShort(dayIdx, t.mesiBrevi)}</p>
-            <p className="text-lg font-mono font-bold" style={{ color:fg }}>{slot.start} – {slot.end}</p>
-          </div>
-          <button onClick={onClose} className="p-2 rounded-xl" style={{ color:sub, background:chip }}><X size={16}/></button>
+    <Foglio onClose={onClose} chiudi={t.close}
+      titolo={step === "confirm" ? t.confirmBooking : `${slot.start} – ${slot.end}`}
+      sopra={`${t.days[dayIdx]} ${DAYS_DATE[dayIdx]} ${monShort(dayIdx, t.mesiBrevi)}${selMachine ? ` · ${t.washer} ${machLabel}` : ""}`}
+      piede={step === "confirm" ? (
+        <div className="flex flex-col gap-2">
+          <button onClick={()=>onConfirm(room)} className="w-full min-h-[52px] rounded-2xl text-base font-bold" style={{ background:RED, color:RED_FG }}>{t.confirm}</button>
+          {perMe || perDirezione
+            ? <button onClick={altraCamera} className="w-full min-h-[44px] rounded-2xl text-sm font-semibold" style={{ background:chip, color:fg }}>{t.forOther}</button>
+            : <button onClick={()=>setStep("input")} className="w-full min-h-[44px] rounded-2xl text-sm font-semibold" style={{ background:chip, color:fg }}>{t.backModify}</button>}
         </div>
+      ) : undefined}>
 
         {/* Avviso guasto: resta visibile per tutti i passaggi successivi alla
             scelta, così non lo si perde passando all'inserimento camera. */}
@@ -150,7 +157,7 @@ export function BookModal({ target, bookings, status = {}, myRoom, lang, isAdmin
         {step === "pick" && (
           <>
             <p className="text-sm font-semibold mb-3" style={{ color:fg }}>{t.chooseFree}</p>
-            <div className="flex gap-3 mb-4">
+            <div className="grid grid-cols-3 gap-3">
               {machinesFor(pairs).washers.map((id) => {
                 const isTaken = taken.has(id);
                 // Guasta la lavatrice, oppure l'asciugatrice che verrebbe
@@ -158,8 +165,8 @@ export function BookModal({ target, bookings, status = {}, myRoom, lang, isAdmin
                 const rotta = oosDi(id) || oosDi("D-" + id[2]);
                 return (
                   <button key={id} disabled={isTaken}
-                    onClick={() => { setSelMachine(id); setStep("input"); }}
-                    className="flex-1 flex flex-col items-center gap-2 rounded-2xl py-4 transition-all active:scale-95 border"
+                    onClick={() => { setSelMachine(id); setStep(myRoom ? "confirm" : "input"); }}
+                    className="flex flex-col items-center gap-2 rounded-2xl py-4 transition-all active:scale-95 border"
                     style={{
                       background: rotta && !isTaken ? `color-mix(in srgb, ${OOS_C} 8%, transparent)` : chip,
                       borderColor: isTaken ? "transparent" : rotta ? OOS_C : "var(--border)",
@@ -176,44 +183,6 @@ export function BookModal({ target, bookings, status = {}, myRoom, lang, isAdmin
                   </button>
                 );
               })}
-            </div>
-          </>
-        )}
-
-        {step === "owner" && myRoom && (
-          <>
-            <p className="text-sm font-semibold mb-1" style={{ color:fg }}>{t.whoIsIt}</p>
-            <p className="text-xs mb-5" style={{ color:sub }}>{t.washer} {machLabel} · {slot.start} – {slot.end}</p>
-            <div className="flex flex-col gap-3 mb-2">
-              <button
-                onClick={()=>{ setRoom(myRoom); setStep("confirm"); }}
-                className="w-full py-4 rounded-2xl text-sm font-semibold flex items-center justify-between px-5 transition-all active:scale-[0.98]"
-                style={{ background:RED, color:RED_FG }}>
-                {/* La Direzione non è una camera: "Per me — Camera DIREZIONE"
-                    non vorrebbe dire niente. */}
-                <span>{myRoom === api.DIREZIONE ? t.forDirezione : t.forMe(myRoom)}</span>
-                <span style={{ opacity:0.7 }}>→</span>
-              </button>
-              <button
-                onClick={()=>setStep("input")}
-                className="w-full py-4 rounded-2xl text-sm font-semibold flex items-center justify-between px-5 transition-all active:scale-[0.98]"
-                style={{ background:chip, color:fg }}>
-                <span>{t.forOther}</span>
-                <span style={{ color:sub }}>→</span>
-              </button>
-              {/* Visibile solo con una sessione amministrativa, e solo se
-                  l'identità corrente non è già la Direzione: altrimenti sarebbe
-                  un doppione del pulsante qui sopra. Nasconderlo non e'
-                  un'autorizzazione: il server rifiuta comunque senza cookie. */}
-              {isAdmin && myRoom !== api.DIREZIONE && (
-                <button
-                  onClick={()=>{ setRoom(api.DIREZIONE); setStep("confirm"); }}
-                  className="w-full py-4 rounded-2xl text-sm font-semibold flex items-center justify-between px-5 transition-all active:scale-[0.98] border"
-                  style={{ background:"transparent", borderColor:RED, color:RED }}>
-                  <span>{t.forDirezione}</span>
-                  <span style={{ opacity:0.7 }}>→</span>
-                </button>
-              )}
             </div>
           </>
         )}
@@ -256,23 +225,23 @@ export function BookModal({ target, bookings, status = {}, myRoom, lang, isAdmin
               </p>
             )}
 
-            {/* Da "Modifica stanza" non c'è un passo precedente a cui tornare:
-                il tastierino è il primo. Indietro qui chiude e basta. */}
-            {daModifica ? (
-              <button onClick={onClose} className="text-xs" style={{ color:sub }}>{t.back}</button>
-            ) : (target.machineId === "?" || myRoom) && (
-              <button onClick={()=>setStep(target.machineId==="?"?"pick":myRoom?"owner":"input")} className="text-xs" style={{ color:sub }}>{t.back}</button>
-            )}
+            <button onClick={indietro} className="min-h-[44px] text-sm font-medium" style={{ color:sub }}>{t.back}</button>
           </>
         )}
 
         {step === "confirm" && (
           <>
-            <p className="text-sm font-semibold mb-1" style={{ color:fg }}>{t.confirmBooking}</p>
             {/* "Camera DIREZIONE" non esiste: la Direzione prenota per la
                 struttura, non per una stanza. */}
-            <p className="text-xs mb-4" style={{ color:sub }}>{intestatario} · {t.washer} {machLabel}</p>
-            <div className="rounded-2xl overflow-hidden mb-5 border" style={{ borderColor: "var(--border)" }}>
+            {isAdmin && !daModifica && !!myRoom && myRoom !== api.DIREZIONE ? (
+              <div className="segmenti mb-4">
+                <button aria-pressed={perMe} onClick={()=>setRoom(myRoom)}>{t.forMe(myRoom)}</button>
+                <button aria-pressed={perDirezione} onClick={()=>setRoom(api.DIREZIONE)}>{t.forDirezione}</button>
+              </div>
+            ) : (
+              <p className="text-base font-semibold mb-4" style={{ color:fg }}>{intestatario}</p>
+            )}
+            <div className="rounded-2xl overflow-hidden border" style={{ borderColor: "var(--border)" }}>
               <div className="p-4 flex items-center gap-3" style={{ background: "color-mix(in srgb, var(--primary) 12%, transparent)" }}>
                 <div className="p-2.5 rounded-xl" style={{ background:RED, color:RED_FG }}><WashingMachine size={18}/></div>
                 <div>
@@ -298,13 +267,8 @@ export function BookModal({ target, bookings, status = {}, myRoom, lang, isAdmin
                 </div>
               </div>
             </div>
-            <div className="flex gap-3">
-              <button onClick={()=>setStep("input")} className="flex-1 py-3.5 rounded-2xl text-sm font-semibold" style={{ background:chip, color:fg }}>{t.backModify}</button>
-              <button onClick={()=>onConfirm(room)} className="flex-1 py-3.5 rounded-2xl text-sm font-semibold" style={{ background:RED, color:RED_FG }}>{t.confirm}</button>
-            </div>
           </>
         )}
-      </div>
-    </div>
+    </Foglio>
   );
 }

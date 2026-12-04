@@ -6,12 +6,12 @@ import tailwindcss from '@tailwindcss/vite'
 // qui non esistono, quindi ogni chiamata tornerebbe l'index.html e il client
 // fallirebbe con "Unexpected token '<'".
 //
-// Le inoltriamo alla produzione, cosi' si puo' lavorare sull'interfaccia senza
-// rideployare a ogni modifica.
+// Le inoltriamo al deployment di questo progetto (o a API_TARGET), cosi' si
+// puo' lavorare sull'interfaccia senza rideployare a ogni modifica.
 //
-// ATTENZIONE: cosi' si legge e si scrive sul database VERO. Per provare le
-// prenotazioni conviene cambiare questo indirizzo con quello di un preview.
-const API_TARGET = 'https://einaudi-plus.vercel.app'
+// ATTENZIONE: cosi' si legge e si scrive sul database di quel deployment.
+declare const process: { env: Record<string, string | undefined> }
+const API_TARGET = process.env.API_TARGET || 'https://einaudi-plus-test.vercel.app'
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
@@ -25,7 +25,7 @@ export default defineConfig({
       '^/api/': {
         target: API_TARGET,
         changeOrigin: true,
-        secure: true,
+        secure: API_TARGET.startsWith('https'),
       },
     },
   },

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { usePairs } from "../../hooks";
-import { X, Loader2, AlertTriangle, Plus } from "lucide-react";
+import { Loader2, AlertTriangle, Plus } from "lucide-react";
+import { Foglio } from "../resident-shared/Foglio";
 import { WashingMachine } from "../../icons";
 import { TIME_SLOTS, machinesFor, bookingAt, type WeekData, type StatusData } from "../../modello";
 import { T, errMsg, type Lang } from "../../i18n";
@@ -43,23 +44,11 @@ export function QuickBookModal({ lang, day, slot, week, status, roomNumber, isAd
   }
 
   return (
-    <div className="absolute inset-0 z-50 flex items-end" style={{ background:"rgba(0,0,0,0.6)" }} onClick={onClose}>
-      <div className="w-full rounded-t-3xl pt-5 pb-7 px-6 max-h-[92%] overflow-y-auto overscroll-contain" style={{ background:"var(--background)" }} onClick={(e)=>e.stopPropagation()}>
-        <div className="w-10 h-1 rounded-full mx-auto mb-4" style={{ background:"color-mix(in srgb, var(--foreground) 15%, transparent)" }}/>
-        <div className="flex items-center justify-between mb-1">
-          <p className="text-lg font-bold" style={{ color:fg }}>{t.chooseWasher}</p>
-          <button onClick={onClose} className="p-2 rounded-xl" style={{ background:"var(--secondary)", color:sub }}><X size={16}/></button>
-        </div>
-        <p className="text-sm font-mono mb-4" style={{ color:sub }}>{t.days[day]} · {sl.start}–{sl.end}</p>
-
+    <Foglio titolo={t.chooseWasher} sopra={`${t.days[day]} · ${sl.start}–${sl.end}`} chiudi={t.close} onClose={onClose}>
         {puoDirezione && (
-          <div className="grid grid-cols-2 gap-1 p-1 rounded-2xl mb-3" style={{ background:"var(--secondary)" }}>
+          <div className="segmenti mb-3">
             {([[false, t.forMe(roomNumber!)], [true, t.forDirezione]] as [boolean, string][]).map(([v, label]) => (
-              <button key={String(v)} onClick={() => setPerDirezione(v)} aria-pressed={perDirezione === v}
-                className="rounded-xl px-2 py-2 text-xs font-semibold"
-                style={perDirezione === v ? { background:"var(--card)", color:RED, boxShadow:"0 1px 3px rgba(0,0,0,.12)" } : { color:sub }}>
-                {label}
-              </button>
+              <button key={String(v)} onClick={() => setPerDirezione(v)} aria-pressed={perDirezione === v}>{label}</button>
             ))}
           </div>
         )}
@@ -79,7 +68,7 @@ export function QuickBookModal({ lang, day, slot, week, status, roomNumber, isAd
                 </div>
                 {w.free
                   ? <button onClick={()=>book(w.wid)} disabled={!!busy}
-                      className="flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition-all active:scale-95 shrink-0"
+                      className="flex items-center gap-1.5 rounded-xl px-4 min-h-[44px] text-sm font-semibold transition-all active:scale-95 shrink-0"
                       style={{
                         background: w.oos ? OOS_C : RED,
                         color: w.oos ? "var(--destructive-foreground)" : RED_FG,
@@ -102,7 +91,6 @@ export function QuickBookModal({ lang, day, slot, week, status, roomNumber, isAd
         )}
         {!anyFree && <p className="text-xs text-center" style={{ color:sub }}>{t.noFreeWashers}</p>}
         {err && <p className="text-xs text-center" style={{ color:OOS_T }}>{err}</p>}
-      </div>
-    </div>
+    </Foglio>
   );
 }

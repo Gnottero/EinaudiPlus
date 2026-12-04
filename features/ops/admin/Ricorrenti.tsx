@@ -5,6 +5,7 @@ import { call } from "../../admin-shared/adminApi";
 import { S } from "../../admin-shared/adminStyles";
 import { DAYS } from "../../admin-shared/adminHelpers";
 import type { Laundry } from "../../laundry/admin/types";
+import { loadSectionConfig } from "../../../sectionsApi";
 
 type Recurring = {
   id: number; kind: "laundry" | "space"; day: number; active: boolean; note?: string;
@@ -12,8 +13,8 @@ type Recurring = {
   space?: string; space_id?: number; start?: number; end?: number; name?: string; type?: string;
 };
 
-const slotLabel = (s: number) => {
-  const m = 420 + s * 75;
+const slotLabel = (s: number, len = 75) => {
+  const m = 420 + s * len;
   const p = (n: number) => String(n).padStart(2, "0");
   return `${p(Math.floor(m / 60) % 24)}:${p(m % 60)}`;
 };
@@ -38,6 +39,12 @@ export function Ricorrenti({ laundries }: { laundries: Laundry[] }) {
 
   // Form lavanderia
   const [lid, setLid] = useState(laundries[0]?.id ?? 0);
+  // Durata del turno e numero di turni della lavanderia scelta (config pubblica).
+  const [durate, setDurate] = useState<Record<number, number>>({});
+  useEffect(() => {
+    loadSectionConfig().then((c) => setDurate(Object.fromEntries((c?.laundries ?? []).map((l) => [l.id, l.slot_len]))));
+  }, []);
+  const lenOf = (id?: number) => durate[id ?? lid] ?? 75;
   const [day, setDay] = useState(0);
   const [slot, setSlot] = useState(0);
   const [machine, setMachine] = useState("W-A");
@@ -160,7 +167,7 @@ export function Ricorrenti({ laundries }: { laundries: Laundry[] }) {
             <div>
               <label style={{ display: "block", fontSize: 11, ...S.sub, marginBottom: 4 }}>Orario</label>
               <select style={S.input} value={slot} onChange={(e) => setSlot(Number(e.target.value))}>
-                {Array.from({ length: 19 }, (_, i) => <option key={i} value={i}>{slotLabel(i)}</option>)}
+                {Array.from({ length: Math.floor(1440 / lenOf()) }, (_, i) => <option key={i} value={i}>{slotLabel(i, lenOf())}</option>)}
               </select>
             </div>
             <div>
@@ -245,7 +252,7 @@ export function Ricorrenti({ laundries }: { laundries: Laundry[] }) {
               <span style={{ fontSize: 13 }}>ogni {DAYS[r.day].toLowerCase()}</span>
               <span className="adm-rule__what">
                 {r.kind === "laundry"
-                  ? `${slotLabel(r.slot!)} · ${r.machine} · camera ${r.room}`
+                  ? `${slotLabel(r.slot!, lenOf(r.laundry_id))} · ${r.machine} · camera ${r.room}`
                   : `${r.space} · ${timeLabel(r.start!)}–${timeLabel(r.end!)} · ${r.name}`}
               </span>
               <span className="adm-rule__act">

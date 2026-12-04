@@ -7,7 +7,7 @@ import { QuickBookModal } from "./QuickBookModal";
 import { Toast } from "../../panels/Toast";
 import * as api from "../../api";
 import {
-  TIME_SLOTS, WEEKLY_QUOTA, TODAY_DOW, CUR_SLOT, DAYS_DATE, monShort, slotEndDate,
+  TIME_SLOTS, SLOT_LEN, WEEKLY_QUOTA, TODAY_DOW, CUR_SLOT, DAYS_DATE, monShort, slotEndDate,
   machinesFor, deriveMachines,
   myWeekBookings, isPastBooking, isCurrentBooking, RANGO_GIORNI,
   finestraCambioBiancheriaAttiva,
@@ -16,7 +16,7 @@ import {
 } from "../../modello";
 import { T, errMsg, type Lang } from "../../i18n";
 import {
-  RED, GREEN, ORANGE,
+  RED, RED_FG, GREEN, ORANGE,
   GREEN_T, YELLOW_T, OOS_T, ORANGE_T, type Theme,
 } from "../../tema";
 
@@ -60,9 +60,9 @@ export const Dashboard = memo(function Dashboard({ lang, week, status, roomNumbe
   const div  = "var(--border)";
 
   const slot = TIME_SLOTS[CUR_SLOT];
-  // Il turno dura 75 minuti: quanto ne resta, come frazione e in minuti.
+  // Il turno dura SLOT_LEN minuti (per lavanderia): quanto ne resta, come frazione e in minuti.
   const restaMs  = Math.max(0, slotEndDate(CUR_SLOT).getTime() - now.getTime());
-  const restaFr  = restaMs / (75 * 60_000);
+  const restaFr  = restaMs / (SLOT_LEN * 60_000);
   const restaMin = Math.ceil(restaMs / 60_000);
   // Nell'ultimo minuto si contano i secondi. Un "1 min" fermo per sessanta
   // secondi non dice piu' niente proprio quando la cosa comincia a contare:
@@ -345,14 +345,10 @@ export const Dashboard = memo(function Dashboard({ lang, week, status, roomNumbe
                 stesso giorno. La pastiglia rossa qui sopra ha gia' detto che
                 si e' sopra quota: il pulsante non ha bisogno di ripeterlo. */}
             <button onClick={onGoDay}
-              className="w-full flex items-center justify-center gap-2 py-3 border-t transition-colors"
-              style={{
-                borderColor:div,
-                background:`color-mix(in srgb, ${GREEN} 10%, transparent)`,
-                color:GREEN_T,
-              }}>
-              <Plus size={14}/>
-              <span className="text-sm font-bold">
+              className="w-full flex items-center justify-center gap-2 min-h-[52px]"
+              style={{ background:RED, color:RED_FG }}>
+              <Plus size={18}/>
+              <span className="text-base font-bold">
                 {activeBookings.length === 0 ? t.bookSlot : t.bookAnother}
               </span>
             </button>

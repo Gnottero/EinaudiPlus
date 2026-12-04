@@ -12,12 +12,13 @@
 // è importato in lazy dal pannello admin: chi non ha una sessione (la
 // stragrande maggioranza di chi apre questa pagina) non lo scarica.
 import { PiedeStampa } from "../resident-shared/PiedeStampa";
+import { Foglio } from "../resident-shared/Foglio";
 import { useState, useEffect, useCallback, lazy, Suspense } from "react";
 import { Loader2, AlertTriangle, ChevronLeft, ChevronRight, X, Printer } from "lucide-react";
 import * as conferenze from "../../conferenzeApi";
 import type { Occorrenza, Agenda } from "../../conferenzeApi";
 import { T, isFeatureOffError, type Lang } from "../../i18n";
-import { RED, GREEN, GREEN_T, OOS_C, OOS_T, FG, SUB, DIV, SURF, CHIP } from "../../tema";
+import { RED, GREEN, GREEN_T, OOS_C, OOS_T, FG, SUB, DIV, CHIP } from "../../tema";
 import type { Role as AdminRole } from "../../AdminPanel";
 
 const GiornoSheetAdmin = lazy(() => import("../../AdminPanel").then((m) => ({ default: m.GiornoSheetAdmin })));
@@ -203,7 +204,7 @@ export default function Conferenze({ lang, adminRole }: { lang: Lang; adminRole:
       {/* Intestazione giorni della settimana */}
       <div className="grid grid-cols-7 mb-1">
         {t.days.map((d) => (
-          <div key={d} className="text-center text-[10px] font-mono uppercase py-1" style={{ color: SUB }}>
+          <div key={d} className="text-center text-xs font-medium uppercase py-1" style={{ color: SUB }}>
             {d[0]}
           </div>
         ))}
@@ -227,12 +228,12 @@ export default function Conferenze({ lang, adminRole }: { lang: Lang; adminRole:
                 borderColor: isOggi ? RED : "transparent",
                 opacity: passato ? 0.35 : 1,
               }}>
-              <span className="text-xs font-mono" style={{ color: isOggi ? RED : FG }}>
+              <span className="text-base font-semibold tabular-nums" style={{ color: isOggi ? RED : FG }}>
                 {Number(iso.slice(-2))}
               </span>
-              <div className="flex gap-0.5 h-1">
+              <div className="flex gap-0.5 h-1.5">
                 {eventi.slice(0, 3).map((_, j) => (
-                  <span key={j} className="block rounded-full" style={{ width: 4, height: 4, background: RED }} />
+                  <span key={j} className="block rounded-full" style={{ width: 6, height: 6, background: RED }} />
                 ))}
               </div>
             </button>
@@ -406,23 +407,9 @@ function GiornoSheet({ data, eventi, lang, adminRole, deveCambiare, onClose, onC
   onClose: () => void; onCambioPassword: () => void; onCambiato: () => void | Promise<void>;
 }) {
   const t = T[lang];
+  const titolo = dataLunga(data, lang);
   return (
-    <div className="absolute inset-0 z-50 flex items-end" style={{ background: "rgba(0,0,0,0.6)" }} onClick={onClose}>
-      {/* foglio-modale: la data resta sempre in testa, il contenuto scorre
-          sotto. Misurato prima di questa modifica su 375x667: 692px di
-          contenuto in 567px visibili, col pulsante "Aggiungi evento" 93px
-          sotto il bordo e nessun segnale che ci fosse. */}
-      <div className="foglio-modale w-full rounded-t-3xl px-6" style={{ background: "var(--background)" }} onClick={(e) => e.stopPropagation()}>
-        <div className="foglio-modale__testa pt-6">
-          <div className="w-10 h-1 rounded-full mx-auto mb-4" style={{ background: "color-mix(in srgb, var(--foreground) 15%, transparent)" }} />
-          <div className="flex items-center justify-between mb-4">
-            <p className="text-base font-bold capitalize" style={{ color: FG }}>{dataLunga(data, lang)}</p>
-            <button onClick={onClose} className="p-1.5 rounded-lg" style={{ color: SUB, background: CHIP }}><X size={16} /></button>
-          </div>
-        </div>
-
-        <div className="foglio-modale__corpo pb-6">
-
+    <Foglio titolo={titolo[0].toUpperCase() + titolo.slice(1)} chiudi={t.close} onClose={onClose}>
         {adminRole !== null ? (
           <Suspense fallback={<p className="text-sm" style={{ color: SUB }}>{t.loading}</p>}>
             {deveCambiare
@@ -432,18 +419,18 @@ function GiornoSheet({ data, eventi, lang, adminRole, deveCambiare, onClose, onC
         ) : eventi.length === 0 ? (
           <p className="text-sm py-4 text-center" style={{ color: SUB }}>{t.nessunaOccupazione}</p>
         ) : (
-          <div className="flex flex-col gap-2">
+          <div className="grp__corpo">
             {eventi.map((o) => (
-              <div key={o.id} className="rounded-2xl border p-3" style={{ borderColor: DIV, background: SURF }}>
-                <p className="text-sm font-mono font-bold" style={{ color: FG }}>{o.inizio}–{o.fine}</p>
-                <p className="text-sm" style={{ color: FG }}>{o.titolo}</p>
-                {o.note && <p className="text-xs mt-0.5" style={{ color: SUB }}>{o.note}</p>}
+              <div key={o.id} className="grp__riga">
+                <p className="text-base font-bold tabular-nums shrink-0" style={{ color: FG }}>{o.inizio}–{o.fine}</p>
+                <div className="min-w-0">
+                  <p className="text-sm" style={{ color: FG }}>{o.titolo}</p>
+                  {o.note && <p className="text-sm" style={{ color: SUB }}>{o.note}</p>}
+                </div>
               </div>
             ))}
           </div>
         )}
-        </div>
-      </div>
-    </div>
+    </Foglio>
   );
 }

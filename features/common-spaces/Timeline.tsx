@@ -52,15 +52,14 @@ export function Timeline({ room, bookings, myRoom }: { room: RoomKind; bookings:
           const open = b.type === "open";
           const pieno = open ? `color-mix(in srgb, ${RED} 82%, transparent)` : `color-mix(in srgb, ${OOS} 72%, transparent)`;
           return (
-            <div key={b.id} className="absolute top-0 bottom-0 flex flex-col items-center justify-center overflow-hidden px-1 gap-0.5"
+            <div key={b.id} className="absolute top-0 bottom-0 flex items-center justify-center overflow-hidden"
               title={`${b.name} · ${fmtMin(b.start)}–${fmtMin(b.end)}`}
               style={{
                 left: pct(left), width: `${((right - left) / span) * 100}%`, minWidth: "10px",
                 background: piano ? `color-mix(in srgb, ${colorePiano(piano)} ${isMe ? 72 : 32}%, white)` : pieno,
                 borderLeft: "1px solid var(--background)",
               }}>
-              <span className="text-[11px] font-semibold leading-none truncate w-full text-center" style={{ color: piano ? "#111" : "#fff" }}>{b.name}</span>
-              <span className="text-[9px] font-mono leading-none truncate w-full text-center" style={{ color: piano ? "rgba(0,0,0,0.65)" : "rgba(255,255,255,0.85)" }}>{fmtMin(b.start)}–{fmtMin(b.end)}</span>
+              <span className="text-[10px] font-semibold leading-none truncate w-full text-center" style={{ color: piano ? "#111" : "#fff" }}>{b.name}</span>
             </div>
           );
         })}

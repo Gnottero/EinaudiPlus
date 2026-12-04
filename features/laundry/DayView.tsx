@@ -1,8 +1,9 @@
 import { memo, useState } from "react";
 import { usePairs } from "../../hooks";
 import { useSlotActions } from "./hooks";
-import { Star, Plus } from "lucide-react";
-import { WashingMachine } from "../../icons";
+import { Star, Plus, AlertTriangle } from "lucide-react";
+import { Giorni } from "../resident-shared/Giorni";
+import { fasciaDi } from "./turni";
 import { BookModal, type BookTarget } from "./BookModal";
 import { ModifyModal, type ModifyTarget } from "./ModifyModal";
 import { IntestazioneVista } from "./IntestazioneVista";
@@ -10,7 +11,7 @@ import { Toast } from "../../panels/Toast";
 import { TIME_SLOTS, TODAY_DOW, CUR_SLOT, PREV_SLOT, DAYS_DATE, machinesFor, ORDINE_GIORNI, RANGO_GIORNI, ANTEPRIMA_LUNEDI, type WeekData, type StatusData, type Fav } from "../../modello";
 import { T, type Lang } from "../../i18n";
 import { pianoDi, colorePiano } from "../../piani";
-import { RED, RED_FG, ORANGE, ORANGE_T, type Theme } from "../../tema";
+import { RED, RED_FG, ORANGE, ORANGE_T, OOS_C, OOS_T, GREEN, GREEN_T, type Theme } from "../../tema";
 
 // ─── Day Schedule ──────────────────────────────────────────────────────────────
 
@@ -29,8 +30,12 @@ export const DaySchedule = memo(function DaySchedule({ lang, week, status, roomN
   const [modTarget, setModTarget] = useState<ModifyTarget | null>(null);
   const { toast, toastUndo, confirmBooking: bookSlot, deleteBooking: clearSlot, closeToast } = useSlotActions({ lang, week, onBook, onClear });
 
+  // Oggi i turni gia' finiti stanno dietro un pulsante (resta il precedente,
+  // per vedere chi aveva le macchine): si apre su cio' che si puo' prenotare.
+  const [tutti, setTutti] = useState(false);
+  const nascosti = selDay === TODAY_DOW && !tutti ? Math.max(0, CUR_SLOT - 1) : 0;
+
   const sub = "var(--gray-accessible-text)";
-  const hdr = "var(--muted)";
   const div = "var(--border)";
   const dayData = week[selDay] ?? {};
 
@@ -71,118 +76,85 @@ export const DaySchedule = memo(function DaySchedule({ lang, week, status, roomN
 
       <IntestazioneVista lang={lang} screen={1} onScreen={onScreen} titolo={t.daily}/>
 
-      <div className="px-5 pb-2 shrink-0">
-        <div className="grid grid-cols-7 gap-1">
-          {ORDINE_GIORNI.map((giorno) => {
-            const isActive = giorno===selDay;
-            const isPast   = RANGO_GIORNI[giorno]<RANGO_GIORNI[TODAY_DOW];
-            // Vedi WeekView: il lunedì in fondo, durante l'anteprima, è
-            // quello della settimana dopo — lo dice anche a parole.
-            const prossima = giorno===0 && ANTEPRIMA_LUNEDI;
-            return (
-              <button key={giorno} onClick={()=>setSelDay(giorno)}
-                className="flex flex-col items-center py-1.5 rounded-xl transition-colors"
-                style={{ background:isActive?RED:"transparent", color:isActive?RED_FG:prossima?ORANGE:isPast?"color-mix(in srgb, var(--muted-foreground) 40%, transparent)":sub }}>
-                <span className="text-[9px] font-mono uppercase leading-none mb-0.5">{t.days[giorno]}</span>
-                <span className="text-sm font-bold leading-none">{DAYS_DATE[giorno]}</span>
-                {/* Resta visibile anche da selezionato: è l'unico modo in cui
-                    questa scheda dice "stai guardando lunedì della settimana
-                    PROSSIMA, non quello di sempre" — sparire al tocco
-                    lasciava proprio la vista attiva, quella che si guarda più
-                    a lungo, senza quell'avviso. */}
-                {prossima && (
-                  <span className="text-[6px] font-bold uppercase tracking-wide leading-none mt-0.5" style={{ color:isActive?RED_FG:ORANGE }}>
-                    {t.prossimaSettimana}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
+      <div className="px-5 pb-3 shrink-0 border-b" style={{ borderColor:div }}>
+        <Giorni ordine={ORDINE_GIORNI} scelto={selDay} oggi={TODAY_DOW} nomi={t.days} date={DAYS_DATE}
+          passato={(g) => RANGO_GIORNI[g] < RANGO_GIORNI[TODAY_DOW]}
+          nota={(g) => (g === 0 && ANTEPRIMA_LUNEDI ? t.prossimaSettimana : undefined)}
+          onScegli={setSelDay}/>
       </div>
 
-      <div className="flex items-center px-5 py-2 border-b shrink-0" style={{ background:hdr, borderColor:div }}>
-        <div className="w-[56px] shrink-0"/>
-        {washIds.map((id)=>(
-          <div key={id} className="flex-1 flex flex-col items-center gap-0.5">
-            <WashingMachine size={11} style={{ color:sub }}/>
-            <span className="text-[9px] font-mono" style={{ color:sub }}>{t.lavBreve} {id[2]}</span>
-          </div>
-        ))}
-      </div>
-
-      <div className="flex-1 overflow-y-auto">
+      <div className="flex-1 overflow-y-auto px-4 pb-6">
+        {nascosti > 0 && (
+          <button onClick={() => setTutti(true)} className="w-full mt-3 min-h-[44px] rounded-2xl text-sm font-semibold"
+            style={{ background:"var(--secondary)", color:sub }}>
+            {t.turniPrecedenti} ({nascosti})
+          </button>
+        )}
         {TIME_SLOTS.map((slot, si) => {
+          if (si < nascosti) return null;
           const isCur  = si===CUR_SLOT  && selDay===TODAY_DOW;
           const isPrev = si===PREV_SLOT && selDay===TODAY_DOW;
           const isPast = RANGO_GIORNI[selDay]<RANGO_GIORNI[TODAY_DOW] || (selDay===TODAY_DOW && si<CUR_SLOT);
           const isFav  = favs.some((f) => f.day === selDay && f.slot === si);
+          const apreFascia = si === nascosti || fasciaDi(si) !== fasciaDi(si - 1);
           return (
-            <div key={slot.start} className="flex items-center px-5 relative"
-              style={{ minHeight:48, background:isCur?`color-mix(in srgb, var(--primary) 8%, transparent)`:isPrev?`color-mix(in srgb, var(--chart-4) 5%, transparent)`:"transparent", borderBottom:`1px solid ${div}` }}>
-              {isCur  && <div className="absolute left-0 top-0 bottom-0 w-0.5" style={{ background:RED }}/>}
-              {isPrev && <div className="absolute left-0 top-0 bottom-0 w-0.5" style={{ background:ORANGE }}/>}
-              <div className="w-[56px] shrink-0 py-2 flex items-start gap-1">
-                <div className="min-w-0">
-                  <span className="text-[10px] font-mono tabular-nums block" style={{ color:isCur?RED:isPrev?ORANGE_T:sub }}>{slot.start}</span>
-                  {isCur  && <span className="text-[8px] font-mono" style={{ color:RED }}>{t.now}</span>}
-                  {isPrev && <span className="text-[8px] font-mono" style={{ color:ORANGE_T }}>{t.prev}</span>}
+            <div key={slot.start}>
+              {apreFascia && <h3 className="text-sm font-bold mt-4 mb-2 px-1" style={{ color:"var(--foreground)" }}>{t.fasce[fasciaDi(si)]}</h3>}
+              <div className="rounded-2xl border p-3 mb-2"
+                style={{ background:"var(--card)", borderColor:isCur ? RED : div, opacity:isPast ? 0.65 : 1 }}>
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <p className="text-base font-bold tabular-nums" style={{ color:"var(--foreground)" }}>
+                    {slot.start}<span className="font-medium" style={{ color:sub }}> – {slot.end}</span>
+                    {isCur  && <span className="ml-2 text-xs font-bold" style={{ color:RED }}>{t.now}</span>}
+                    {isPrev && <span className="ml-2 text-xs font-bold" style={{ color:ORANGE_T }}>{t.prev}</span>}
+                  </p>
+                  <button onClick={()=>onToggleFav(selDay, si)} aria-pressed={isFav} aria-label={`${t.favorites}: ${slot.start}`}
+                    className="size-10 -my-2 -mr-1.5 flex items-center justify-center shrink-0">
+                    <Star size={18} style={{ color:isFav?ORANGE:sub, fill:isFav?ORANGE:"none", opacity:isFav?1:0.45 }}/>
+                  </button>
                 </div>
-                <button onClick={()=>onToggleFav(selDay, si)} className="p-0.5 -mr-1 shrink-0 transition-transform active:scale-90" aria-label="preferito">
-                  <Star size={11} style={{ color:isFav?ORANGE:sub, fill:isFav?ORANGE:"none", opacity:isFav?1:0.45 }}/>
-                </button>
+                <div className="grid gap-2" style={{ gridTemplateColumns:`repeat(${Math.min(washIds.length, 4)}, minmax(0, 1fr))` }}>
+                  {washIds.map((mid) => {
+                    const room = dayData[si]?.[mid];
+                    const isMe = !!sessionRoom && room === sessionRoom;
+                    const rotta = !room && !isPast && (status[mid] === "oos" || status["D-" + mid[2]] === "oos");
+                    // Il colore del piano dice chi e'; la propria prenotazione e'
+                    // l'unica piena, cosi' si trova senza leggere i numeri.
+                    const piano = room ? pianoDi(room) : null;
+                    const nome = `${t.washerLabel} ${mid[2]}`;
+                    // Un turno passato resta apribile solo se occupato: e' il
+                    // modo di cancellarlo da qui.
+                    const spento = !room && isPast;
+                    return (
+                      <button key={mid} disabled={spento}
+                        onClick={() => room
+                          ? setModTarget({ dayIdx:selDay, slotIdx:si, machineId:mid, currentRoom:room })
+                          : setTarget({ slotIdx:si, machineId:mid })}
+                        aria-label={`${slot.start}, ${nome}: ${room ? (isMe ? `${t.tu}, ${room}` : room) : rotta ? t.guastaBreve : spento ? "–" : t.free}`}
+                        className="min-w-0 min-h-[56px] rounded-xl flex flex-col items-center justify-center gap-0.5 px-1 border-2 transition-all active:scale-95"
+                        style={
+                          isMe ? { background:RED, borderColor:RED, color:RED_FG }
+                          : room ? {
+                              // Mescolato col bianco: pastello chiaro in ogni tema, testo scuro leggibile.
+                              background: piano ? `color-mix(in srgb, ${colorePiano(piano)} 28%, white)` : "var(--secondary)",
+                              borderColor: "transparent", color: piano ? "#111" : sub,
+                            }
+                          : rotta ? { background:`color-mix(in srgb, ${OOS_C} 8%, transparent)`, borderColor:OOS_C, color:OOS_T }
+                          : spento ? { background:"transparent", borderColor:div, color:sub, cursor:"default" }
+                          : { background:`color-mix(in srgb, ${GREEN} 12%, transparent)`, borderColor:`color-mix(in srgb, ${GREEN} 55%, transparent)`, color:GREEN_T }
+                        }>
+                        <span className="text-[11px] font-medium leading-none opacity-80">{t.lavBreve} {mid[2]}</span>
+                        <span className="text-sm font-bold leading-tight truncate max-w-full flex items-center gap-1">
+                          {room ? (isMe ? t.tu : room)
+                            : rotta ? <><AlertTriangle size={13}/>{t.guastaBreve}</>
+                            : spento ? "–"
+                            : <><Plus size={14}/>{t.free}</>}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-              {washIds.map((mid) => {
-                const room = dayData[si]?.[mid];
-                const isMe = !!sessionRoom && room === sessionRoom;
-                // Anche sulla propria camera si vede il piano: prima era
-                // rosso pieno, ma il rosso e' gia' usato ovunque nell'app
-                // (bottoni, stato attivo) e sulla riga si confondeva col
-                // resto. Il colore del piano, molto piu' saturo che sulle
-                // altre camere, distingue la propria senza quell'ambiguita'.
-                // Il rosso pieno resta solo per le camere senza piano
-                // riconoscibile (es. DIREZIONE), dove non c'e' un colore
-                // di piano a cui appoggiarsi.
-                const piano = room ? pianoDi(room) : null;
-                return (
-                  <div key={mid} className="flex-1 px-1 py-1.5">
-                    {room ? (
-                      // A differenza della cella vuota (sotto), quella occupata
-                      // resta cliccabile anche nel passato: e' l'unico modo di
-                      // cancellare un turno gia' passato dalla vista giornaliera,
-                      // non solo dall'elenco "Le tue prenotazioni" in Dashboard.
-                      <button
-                        onClick={()=>setModTarget({ dayIdx:selDay, slotIdx:si, machineId:mid, currentRoom:room })}
-                        className="w-full h-9 rounded-xl flex items-center justify-center transition-all active:scale-95"
-                        style={{
-                          // Mescolato col bianco, non con var(--secondary): in
-                          // tema scuro var(--secondary) e' gia' scuro, e un blu
-                          // o un viola mescolati li' restavano scuri quanto
-                          // prima — il numero nero sotto sarebbe stato illeggibile
-                          // quanto lo era il giallo chiaro su se stesso. Mescolato
-                          // col bianco lo sfondo resta un pastello chiaro qualunque
-                          // sia il colore o il tema, e il nero ci si legge sempre.
-                          background: piano ? `color-mix(in srgb, ${colorePiano(piano)} ${isMe?72:32}%, white)` : isMe ? RED : "var(--secondary)",
-                          border: `1px solid ${piano ? colorePiano(piano) : isMe ? RED : "var(--border)"}`,
-                          boxShadow: isMe && !piano ? "0 2px 8px color-mix(in srgb, var(--primary) 35%, transparent)" : "none",
-                          opacity: isPast ? 0.6 : 1,
-                        }}>
-                        {/* Il numero resta nero: colorato si leggeva male
-                            proprio sui piani chiari (il giallo su se stesso).
-                            A dire "che piano e'" bastano gia' sfondo e bordo. */}
-                        <span className="text-[10px] font-mono font-bold" style={{ color:piano?"#111":isMe?RED_FG:sub }}>{room}</span>
-                      </button>
-                    ) : (
-                      <button disabled={isPast}
-                        onClick={()=>!isPast && setTarget({ slotIdx:si, machineId:mid })}
-                        className="w-full h-9 rounded-xl flex items-center justify-center transition-colors border"
-                        style={{ borderColor:"var(--border)", borderStyle:"dashed", background:"transparent", cursor:isPast?"default":"pointer" }}>
-                        {!isPast && <Plus size={10} style={{ color:"var(--gray-accessible-text)", opacity:0.6 }}/>}
-                      </button>
-                    )}
-                  </div>
-                );
-              })}
             </div>
           );
         })}
