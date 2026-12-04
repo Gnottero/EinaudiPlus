@@ -287,6 +287,13 @@ select laundry_admin_update((select id from laundry where slug='cinque'), null, 
 select _ok('scendendo a 2 coppie le altre vanno fuori servizio',
   (select count(*) from machine where laundry_id=(select id from laundry where slug='cinque') and bookable) = 4
   and (select is_oos and not bookable from machine where laundry_id=(select id from laundry where slug='cinque') and code='D-E'));
+-- migrazione 065: durata del turno
+select laundry_admin_update((select id from laundry where slug='cinque'), null, null, 60::smallint);
+select _ok('durata 60: 24 turni', (select n_slots = 24 and slot_len_min = 60 from laundry where slug='cinque'));
+select _ok('durata fuori range respinta', not (laundry_admin_update((select id from laundry where slug='cinque'), null, null, 20::smallint)->>'ok')::boolean);
+select _ok('slot oltre 18 accettato dopo 065', (select count(*) from laundry) > 0
+  and exists (select 1 from pg_constraint where conname = 'laundry_booking_slot_check' and pg_get_constraintdef(oid) like '%47%'));
+select _ok('snapshot espone slot_len', (laundry_snapshot(null)->>'slot_len')::int > 0);
 select _ok('numero di sezione automatico',
   (section_admin_create('Q', null, 'Auto')->'section'->>'number')::int = (select max(number) from section where code <> 'Q') + 1);
 select _ok('cambio biancheria e tema: stesso proprietario per tutte le sezioni',

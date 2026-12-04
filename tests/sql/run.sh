@@ -26,6 +26,8 @@ q -q -1 < supabase/migrations/062-sezioni-ux.sql >/dev/null
 q -q -1 < supabase/migrations/062-sezioni-ux.sql >/dev/null   # idempotente
 q -q -1 < supabase/migrations/063-eventi-e-rimozione-sezione.sql >/dev/null
 q -q -1 < supabase/migrations/063-eventi-e-rimozione-sezione.sql >/dev/null   # idempotente
+q -q -1 < supabase/migrations/065-durata-turno.sql >/dev/null
+q -q -1 < supabase/migrations/065-durata-turno.sql >/dev/null   # idempotente
 q -t -c "select 'backfill: ' || (select string_agg(room, ',' order by id) from laundry_booking)" | grep -q "V112,V21-b,DIREZIONE" && echo "  ok    backfill V + DIREZIONE intatta"
 q -t -c "select 'bike: ' || (select string_agg(room, ',' order by room) from bike)" | grep -q "V007,V112" && echo "  ok    backfill bici"
 q -t -c "select 1 from space_booking where name = 'V112'" | grep -q 1 && echo "  ok    backfill nome sala = camera"
@@ -44,13 +46,14 @@ run_assert UPGRADE
 echo "== rebuild (file consolidati) =="
 fresh; base
 q -q -1 < supabase/sezioni.sql >/dev/null
+q -q -1 < supabase/migrations/065-durata-turno.sql >/dev/null
 q -q < supabase/permessi.sql >/dev/null
 run_assert REBUILD
 
 echo "== collegio su database aggiornato (061 -> 064) =="
 fresh; base
 q -q < tests/sql/legacy-seed.sql >/dev/null
-for m in 061-sezioni 062-sezioni-ux 063-eventi-e-rimozione-sezione 064-sezioni-collegio; do q -q -1 < supabase/migrations/$m.sql >/dev/null; done
+for m in 061-sezioni 062-sezioni-ux 063-eventi-e-rimozione-sezione 064-sezioni-collegio 065-durata-turno; do q -q -1 < supabase/migrations/$m.sql >/dev/null; done
 q -q < supabase/permessi.sql >/dev/null
 # il seed ha gia' prenotazioni: le asserzioni partono da lavanderie libere
 q -q -c "delete from laundry_booking; delete from space_booking" >/dev/null

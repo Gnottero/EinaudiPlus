@@ -35,22 +35,39 @@ export interface Fav { day: number; slot: number; }
 
 // ─── Turni ───────────────────────────────────────────────────────────────────
 //
-// 19 turni da 75 minuti, dalle 07:00 alle 06:45 del giorno dopo. L'ultimo
-// scavalca la mezzanotte: è il motivo per cui in giro si vedono conti su
-// `% 1440` invece di ore normali.
+// Di default 19 turni da 75 minuti, dalle 07:00 alle 06:45 del giorno dopo.
+// L'ultimo scavalca la mezzanotte: è il motivo per cui in giro si vedono conti
+// su `% 1440` invece di ore normali.
+//
+// La durata però è della lavanderia (laundry.slot_len_min, la sceglie l'admin):
+// arriva con lo snapshot e configureSlots() ricalcola. TIME_SLOTS è un array
+// mutato sul posto e N_SLOTS/SLOT_LEN/CUR_SLOT/PREV_SLOT sono `let` esportati
+// (binding vivi): chi li legge al render vede sempre il valore corrente.
+// Nessun turno di prima delle 07:00: il primo turno resta fisso (slot0_min).
 
-export const N_SLOTS = 19;
+export let SLOT_LEN = 75;
+export let N_SLOTS = Math.floor(1440 / SLOT_LEN);
+export const TIME_SLOTS: { start: string; end: string }[] = [];
 
 function buildSlots() {
   const pad = (n: number) => String(n).padStart(2, "0");
   const fmt = (x: number) => { const m = ((x % 1440) + 1440) % 1440; return `${pad(Math.floor(m / 60))}:${pad(m % 60)}`; };
-  const out: { start: string; end: string }[] = [];
+  TIME_SLOTS.length = 0;
   let m = 7 * 60;
-  for (let i = 0; i < N_SLOTS; i++) { out.push({ start: fmt(m), end: fmt(m + 75) }); m += 75; }
-  return out;
+  for (let i = 0; i < N_SLOTS; i++) { TIME_SLOTS.push({ start: fmt(m), end: fmt(m + SLOT_LEN) }); m += SLOT_LEN; }
 }
+buildSlots();
 
-export const TIME_SLOTS = buildSlots();
+/** Adotta la durata del turno della lavanderia di questa camera. */
+export function configureSlots(len: number) {
+  if (!Number.isInteger(len) || len < 30 || len > 180 || len === SLOT_LEN) return;
+  SLOT_LEN = len;
+  N_SLOTS = Math.floor(1440 / len);
+  buildSlots();
+  const n = nowInfo();
+  CUR_SLOT = n.slotIdx;
+  PREV_SLOT = CUR_SLOT - 1;
+}
 
 /**
  * Quota settimanale per camera.
@@ -81,18 +98,18 @@ function nowInfo(d = new Date()) {
   // Prima delle 07:00 si appartiene ancora alla "giornata" precedente.
   if (mins < 7 * 60) { shift = -1; mins += 1440; }
   const since7 = mins - 7 * 60;
-  let slot = Math.floor(since7 / 75);
+  let slot = Math.floor(since7 / SLOT_LEN);
   if (slot > N_SLOTS - 1) slot = N_SLOTS - 1;
   const base = new Date(d.getFullYear(), d.getMonth(), d.getDate() + shift);
   const dow  = (base.getDay() + 6) % 7;
-  const early = (since7 - slot * 75) < 20;
+  const early = (since7 - slot * SLOT_LEN) < 20;
   return { dayIdx: dow, slotIdx: slot, early, base };
 }
 
 const NOW       = nowInfo();
 export const TODAY_DOW = NOW.dayIdx;
-export const CUR_SLOT  = NOW.slotIdx;
-export const PREV_SLOT = CUR_SLOT - 1;
+export let CUR_SLOT  = NOW.slotIdx;
+export let PREV_SLOT = CUR_SLOT - 1;
 
 /**
  * Anteprima del lunedì della settimana prossima: da sabato alle 16:00 a
@@ -162,7 +179,7 @@ export const monShort = (i: number, mesi: readonly string[]) => mesi[WEEK_DATES[
 /** Quando finisce un turno, come Date. */
 export function slotEndDate(slotIdx: number) {
   const d = new Date(NOW.base);
-  d.setMinutes(d.getMinutes() + 7 * 60 + (slotIdx + 1) * 75);
+  d.setMinutes(d.getMinutes() + 7 * 60 + (slotIdx + 1) * SLOT_LEN);
   return d;
 }
 

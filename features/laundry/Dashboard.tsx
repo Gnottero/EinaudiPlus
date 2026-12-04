@@ -7,7 +7,7 @@ import { QuickBookModal } from "./QuickBookModal";
 import { Toast } from "../../panels/Toast";
 import * as api from "../../api";
 import {
-  TIME_SLOTS, WEEKLY_QUOTA, TODAY_DOW, CUR_SLOT, DAYS_DATE, monShort, slotEndDate,
+  TIME_SLOTS, SLOT_LEN, WEEKLY_QUOTA, TODAY_DOW, CUR_SLOT, DAYS_DATE, monShort, slotEndDate,
   machinesFor, deriveMachines,
   myWeekBookings, isPastBooking, isCurrentBooking, RANGO_GIORNI,
   finestraCambioBiancheriaAttiva,
@@ -60,9 +60,9 @@ export const Dashboard = memo(function Dashboard({ lang, week, status, roomNumbe
   const div  = "var(--border)";
 
   const slot = TIME_SLOTS[CUR_SLOT];
-  // Il turno dura 75 minuti: quanto ne resta, come frazione e in minuti.
+  // Il turno dura SLOT_LEN minuti (per lavanderia): quanto ne resta, come frazione e in minuti.
   const restaMs  = Math.max(0, slotEndDate(CUR_SLOT).getTime() - now.getTime());
-  const restaFr  = restaMs / (75 * 60_000);
+  const restaFr  = restaMs / (SLOT_LEN * 60_000);
   const restaMin = Math.ceil(restaMs / 60_000);
   // Nell'ultimo minuto si contano i secondi. Un "1 min" fermo per sessanta
   // secondi non dice piu' niente proprio quando la cosa comincia a contare:

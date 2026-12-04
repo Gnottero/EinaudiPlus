@@ -6,6 +6,7 @@
 // spiegare a chi legge.
 
 import { currentRoom, getCachedConfig, resolveRoom, setAccountSection, type Section } from "./sectionsApi";
+import { configureSlots } from "./modello";
 
 const TOKEN = import.meta.env.VITE_SECRET_TOKEN;
 
@@ -73,6 +74,8 @@ export async function getSnapshot(): Promise<{
   if (!data.ok) throw new Error(data.error || "Errore restituito dal server.");
 
   snapshotLaundryId = Number.isInteger(data.laundry?.id) ? data.laundry.id : null;
+  // Durata del turno della lavanderia di questa camera (server vecchio: resta 75).
+  configureSlots(Number(data.slot_len));
 
   return {
     week: data.week || {}, status: data.status || {}, tema: (data.tema as TemaStagionale) || "nessuno",
