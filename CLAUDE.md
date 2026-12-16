@@ -151,7 +151,7 @@ Un dominio admin può importare tipi da un altro (es. Segnalazioni importa `Laun
 
 ### ⚠️ `npm run dev` parla con un database vero
 
-`vite.config.ts` fa da proxy di `/api/*` verso `API_TARGET` (default `https://einaudi-plus-test.vercel.app`): si legge e scrive sul database di quel deployment. Verificando nel browser durante `npm run dev`: naviga e leggi liberamente, ma non inviare prenotazioni, segnalazioni o azioni admin a meno di volerlo fare davvero e ripulire dopo.
+`vite.config.ts` fa da proxy di `/api/*` verso `API_TARGET` (default `https://einaudi-plus.vercel.app`): si legge e scrive sul database di quel deployment. Verificando nel browser durante `npm run dev`: naviga e leggi liberamente, ma non inviare prenotazioni, segnalazioni o azioni admin a meno di volerlo fare davvero e ripulire dopo.
 
 ## Cosa NON è ancora vero
 

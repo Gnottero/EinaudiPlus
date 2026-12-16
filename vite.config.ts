@@ -11,7 +11,7 @@ import tailwindcss from '@tailwindcss/vite'
 //
 // ATTENZIONE: cosi' si legge e si scrive sul database di quel deployment.
 declare const process: { env: Record<string, string | undefined> }
-const API_TARGET = process.env.API_TARGET || 'https://einaudi-plus-test.vercel.app'
+const API_TARGET = process.env.API_TARGET || 'https://einaudi-plus.vercel.app'
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],

@@ -13,3 +13,5 @@ dist-ssr
 # Varie
 .DS_Store
 .claude
+# Stato locale della CLI Supabase
+supabase/.temp/

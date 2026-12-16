@@ -110,13 +110,10 @@ Bot da creare con [@BotFather](https://t.me/BotFather).
 > caratteri (`!`, `@`, spazi…) `setWebhook` risponde errore e il webhook non
 > viene registrato: il bot resta muto senza che nulla lo segnali.
 
-> **`VITE_TELEGRAM_BOT` oggi manca in produzione**, verificato con
-> `/api/health`. È l'unica delle tre col prefisso `VITE_`, quindi Vite la
-> compila **dentro il bundle al momento della build**: aggiungerla non basta,
-> serve anche un nuovo deploy perché il JavaScript già pubblicato non la
-> contiene. Finché manca, `bot` è `undefined` nel browser e il pulsante
-> "Collega Telegram" genera il codice ma non apre nulla — senza errori a
-> schermo, che è il motivo per cui sembrava un bug del client.
+> `VITE_TELEGRAM_BOT` è l'unica delle tre col prefisso `VITE_`, quindi Vite la
+> compila **dentro il bundle al momento della build**: dopo averla aggiunta o
+> cambiata serve un nuovo deploy. Se manca, il pulsante "Collega Telegram"
+> genera il codice ma non apre nulla, senza errori a schermo.
 
 Dopo il deploy, registra il webhook una volta sola:
 
