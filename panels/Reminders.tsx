@@ -12,8 +12,10 @@ async function richiediCollegamentoTelegram(bot: string | null | undefined): Pro
   const c = await api.telegramCode();
   if (bot) {
     const link = `https://t.me/${bot}?start=${c}`;
-    const w = window.open(link, "_blank", "noopener,noreferrer");
-    if (!w) window.location.href = link;
+    // Senza "noopener" nelle opzioni: con quello window.open torna sempre null.
+    const w = window.open(link, "_blank");
+    if (w) w.opener = null;
+    else window.location.href = link;
   }
   return c;
 }
