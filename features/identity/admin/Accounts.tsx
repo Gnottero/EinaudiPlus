@@ -72,7 +72,8 @@ export function Accounts({ me, myRole }: { me: string | null; myRole: Role | nul
 
   const load = useCallback(async () => {
     setBusy(true);
-    try { setItems((await call("accountList")).items); }
+    // section_id: undefined = tutte le sezioni; col selettore attivo il filtro server toglie i superadmin (section_id null).
+    try { setItems((await call("accountList", { section_id: undefined })).items); }
     catch (e: any) { setMsg(e.message); }
     finally { setBusy(false); }
   }, []);
