@@ -2,6 +2,7 @@ import { memo, useState } from "react";
 import { Printer } from "lucide-react";
 import { usePairs, useMediaQuery } from "../../hooks";
 import { useSlotActions } from "./hooks";
+import { fasciaDi } from "./turni";
 import { BookModal, type BookTarget } from "./BookModal";
 import { ModifyModal, type ModifyTarget } from "./ModifyModal";
 import { SlotDetailSheet, type SlotDetailTarget } from "./SlotDetailSheet";
@@ -11,7 +12,7 @@ import { Toast } from "../../panels/Toast";
 import { TIME_SLOTS, TODAY_DOW, CUR_SLOT, PREV_SLOT, DAYS_DATE, isPastBooking, machinesFor, ORDINE_GIORNI, RANGO_GIORNI, ANTEPRIMA_LUNEDI, type WeekData, type StatusData } from "../../modello";
 import { T, type Lang } from "../../i18n";
 import { pianoDi, colorePiano, numeroCamera } from "../../piani";
-import { RED, RED_FG, ORANGE, ORANGE_T, type Theme } from "../../tema";
+import { RED, RED_FG, ORANGE_T, type Theme } from "../../tema";
 
 // ─── Week Overview ─────────────────────────────────────────────────────────────
 
@@ -32,7 +33,6 @@ export const WeekOverview = memo(function WeekOverview({ lang, week, status, roo
   const fg  = "var(--foreground)";
   const sub = "var(--gray-accessible-text)";
   const div = "var(--border)";
-  const hdr = "var(--muted)";
 
   // Le colonne si dividono la larghezza disponibile, su qualunque schermo.
   //
@@ -130,7 +130,7 @@ export const WeekOverview = memo(function WeekOverview({ lang, week, status, roo
 
           {/* Stesso aspetto della striscia dei giorni del Giornaliero (Giorni.tsx),
               ma non si sceglie niente: sono le intestazioni delle colonne. */}
-          <div className="flex py-2" style={{ position:"sticky", top:0, zIndex:3, background:"var(--background)", borderBottom:`1px solid ${div}` }}>
+          <div className="flex py-2 px-[5px]" style={{ position:"sticky", top:0, zIndex:3, background:"var(--background)", borderBottom:`1px solid ${div}` }}>
             <div style={{ width:TIME_W, flexShrink:0 }} className="flex items-end justify-center pb-2">
               <span className={`${fsDay} font-mono uppercase`} style={{ color:sub }}>{t.now}</span>
             </div>
@@ -154,11 +154,19 @@ export const WeekOverview = memo(function WeekOverview({ lang, week, status, roo
             })}
           </div>
 
+          {/* Stessa suddivisione del Giornaliero: un titolo per fascia e una card per turno. */}
           {TIME_SLOTS.map((slot, si) => (
-            <div key={slot.start} className="flex" style={{ borderBottom:`1px solid ${div}` }}>
-              <div style={{ width:TIME_W, flexShrink:0, position:"sticky", left:0, zIndex:1, background:hdr, minHeight:ROW_H }}
-                className="flex items-start justify-end pr-2 pt-1.5">
-                <span className={`${fsSlot} font-mono tabular-nums`} style={{ color:sub }}>{slot.start}</span>
+            <div key={slot.start} className="px-1">
+              {(si === 0 || fasciaDi(si) !== fasciaDi(si - 1)) && (
+                <h3 className="text-sm font-bold mt-4 mb-2 px-1" style={{ color:fg }}>{t.fasce[fasciaDi(si)]}</h3>
+              )}
+              <div className="flex rounded-2xl border mb-2 overflow-hidden"
+                style={{ background:"var(--card)", borderColor:si===CUR_SLOT ? RED : div }}>
+              <div style={{ width:TIME_W, flexShrink:0, minHeight:ROW_H }} className="flex flex-col items-center pt-1.5">
+                <span className={`${fsSlot} font-bold tabular-nums`} style={{ color:fg }}>{slot.start}</span>
+                <span className={`${fsSlot} tabular-nums`} style={{ color:sub }}>{slot.end}</span>
+                {si===CUR_SLOT  && <span className={`${fsSlot} font-bold`} style={{ color:RED }}>{t.now}</span>}
+                {si===PREV_SLOT && <span className={`${fsSlot} font-bold`} style={{ color:ORANGE_T }}>{t.prev}</span>}
               </div>
 
               {ORDINE_GIORNI.map((dayIdx) => {
@@ -169,7 +177,6 @@ export const WeekOverview = memo(function WeekOverview({ lang, week, status, roo
                 const isToday  = dayIdx===TODAY_DOW;
                 const isPastDay= RANGO_GIORNI[dayIdx]<RANGO_GIORNI[TODAY_DOW];
                 const isCur    = isToday && si===CUR_SLOT;
-                const isPrevSl = isToday && si===PREV_SLOT;
                 const isPast   = isPastDay || (isToday && si<CUR_SLOT);
                 // Un turno passato resta apribile solo se c'e' gia' qualcuno
                 // dentro: e' l'unico modo di raggiungere "Elimina" da questa
@@ -183,9 +190,7 @@ export const WeekOverview = memo(function WeekOverview({ lang, week, status, roo
                     aria-label={`${t.days[dayIdx]} ${DAYS_DATE[dayIdx]} ${slot.start}${rooms.map(([mid, room]) => `, ${mid[2]} ${numeroCamera(room)}`).join("")}`}
                     onClick={()=>setSlotDetail({ dayIdx, slotIdx:si })}
                     className={`relative flex flex-col justify-start pt-1 gap-0.5 text-left transition-colors border-l ${isDesktop ? "px-1.5 hover:brightness-95" : "px-1"}`}
-                    style={{ ...dayCol, minHeight:ROW_H, background:isCur?`color-mix(in srgb, var(--primary) 8%, transparent)`:isPrevSl?`color-mix(in srgb, var(--chart-4) 5%, transparent)`:"transparent", borderColor:div, opacity:isPast?0.38:1, cursor:apribile?"pointer":"default" }}>
-                    {isCur    && <div className="absolute left-0 top-0 bottom-0 w-0.5" style={{ background:RED }}/>}
-                    {isPrevSl && <div className="absolute left-0 top-0 bottom-0 w-0.5" style={{ background:ORANGE }}/>}
+                    style={{ ...dayCol, minHeight:ROW_H, background:isCur?`color-mix(in srgb, var(--primary) 8%, transparent)`:"transparent", borderColor:div, opacity:isPast?0.38:1, cursor:apribile?"pointer":"default" }}>
                     {rooms.map(([mid, room]) => {
                       const isMe = !!sessionRoom && room === sessionRoom;
                       // Vedi DaySchedule: anche sulla propria camera si vede
@@ -214,6 +219,7 @@ export const WeekOverview = memo(function WeekOverview({ lang, week, status, roo
                   </button>
                 );
               })}
+              </div>
             </div>
           ))}
         </div>
