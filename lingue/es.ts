@@ -63,6 +63,7 @@ const es: Testi = {
   confirm:  "Confirmar", cancel: "Cancelar", modify: "Cambiar habitación", delete: "Eliminar reserva",
   forMe:    (r: string) => `Para mí — Habitación ${r}`,
   noteLabel: "Nota para el recordatorio (opcional)",
+  editNote: "Cambiar nota", editNoteLabel: "Nota (vacía para quitarla)", saveNote: "Guardar nota", noteSaved: "Nota guardada",
   notePlaceholder: "P. ej. echa el quitamanchas",
   forOther: "Para otra persona",
   forDirezione: "Para la Dirección",

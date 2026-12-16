@@ -17,7 +17,7 @@
 
 import { readBody, json, fail, botFilterTokenOk, methodOk } from "./_lib/http.js";
 import { checkRateLimit, clientIp } from "../src/shared/http/rateLimit.js";
-import { getSnapshot, bookSlot, clearSlot } from "../src/modules/laundry/index.js";
+import { getSnapshot, bookSlot, clearSlot, setBookingNote } from "../src/modules/laundry/index.js";
 import { subscribePush, unsubscribePush, createTelegramCode } from "../src/modules/notifications/index.js";
 import { submitFeedback } from "../src/modules/feedback/index.js";
 import { getBike, setBike } from "../src/modules/bikes/index.js";
@@ -75,7 +75,7 @@ export default wrapHandler("laundry", async (req, res) => {
   // una sezione, e la sezione deve avere acceso quel pezzo dell'app.
   // `unsubscribe` e il resto senza camera restano fuori.
   const FEATURE_PER_AZIONE = {
-    book: "laundry", clear: "laundry",
+    book: "laundry", clear: "laundry", note: "laundry",
     subscribe: "notifications", telegramCode: "notifications",
     feedback: "feedback", bikeGet: "bikes", bikeSet: "bikes",
     linenNotifyGet: "linen", linenNotifySet: "linen",
@@ -123,6 +123,13 @@ export default wrapHandler("laundry", async (req, res) => {
       // `clearDirezione`), dove il cookie viene verificato prima.
       return json(res, 200, await clearSlot({
         room, day: body.day, slot: body.slot, machine: body.machine,
+      }));
+
+    // Cambia la nota di un turno gia' prenotato (vuota = la toglie). Stessa
+    // fiducia di "clear"; i turni della DIREZIONE passano dall'admin.
+    case "note":
+      return json(res, 200, await setBookingNote({
+        room, day: body.day, slot: body.slot, machine: body.machine, note: body.note,
       }));
 
     // Il fuori servizio e' passato all'admin. Accettiamo entrambe le grafie

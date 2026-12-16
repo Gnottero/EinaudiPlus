@@ -1,3 +1,6 @@
+import { useState } from "react";
+import * as api from "../../api";
+import { currentRoom } from "../../sectionsApi";
 import { Foglio } from "../resident-shared/Foglio";
 import { TIME_SLOTS, DAYS_DATE, monShort } from "../../modello";
 import { T, type Lang } from "../../i18n";
@@ -8,14 +11,30 @@ import { RED, RED_FG, OOS_T } from "../../tema";
 
 export interface ModifyTarget { dayIdx: number; slotIdx: number; machineId: string; currentRoom: string; }
 
-export function ModifyModal({ target, lang, onEdit, onDelete, onClose }: {
-  target: ModifyTarget; isDark: boolean; lang: Lang;
+export function ModifyModal({ target, lang, isAdmin, onEdit, onDelete, onClose }: {
+  target: ModifyTarget; isDark: boolean; lang: Lang; isAdmin: boolean;
   onEdit: () => void; onDelete: () => void; onClose: () => void;
 }) {
   const t    = T[lang];
   const slot = TIME_SLOTS[target.slotIdx];
   const fg   = "var(--foreground)";
   const sub  = "var(--gray-accessible-text)";
+
+  // La nota non è nello snapshot pubblico, quindi non si può precompilare:
+  // vuoto + "Salva" la toglie. I turni della Direzione (e un admin senza
+  // camera propria) passano dal percorso amministrativo, come la cancellazione.
+  const [nota, setNota] = useState("");
+  const [esito, setEsito] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  async function salvaNota() {
+    setBusy(true); setEsito(null);
+    try {
+      const viaAdmin = target.currentRoom === api.DIREZIONE || (isAdmin && !currentRoom());
+      await api.setBookingNote(target.dayIdx, target.slotIdx, target.machineId, nota, viaAdmin);
+      setEsito(t.noteSaved);
+    } catch (e: any) { setEsito(e?.message || String(e)); }
+    finally { setBusy(false); }
+  }
 
   return (
     <Foglio titolo={`${slot.start} – ${slot.end}`} chiudi={t.close} onClose={onClose}
@@ -25,6 +44,15 @@ export function ModifyModal({ target, lang, onEdit, onDelete, onClose }: {
           {pianoDi(target.currentRoom) && <span className="size-2 rounded-full shrink-0" style={{ background:colorePiano(pianoDi(target.currentRoom)!) }}/>}
           <span style={{ color:fg, fontWeight:600 }}>{target.currentRoom}</span>
         </p>
+        <label className="text-xs mb-1 block" style={{ color:sub }}>{t.editNoteLabel}</label>
+        <div className="flex gap-2 mb-1">
+          <input value={nota} onChange={(e)=>setNota(e.target.value)} maxLength={140} placeholder={t.notePlaceholder}
+            aria-label={t.editNoteLabel} className="flex-1 min-w-0 rounded-2xl px-4 min-h-[44px] text-sm border"
+            style={{ background:"var(--card)", color:fg, borderColor:"var(--border)" }}/>
+          <button onClick={salvaNota} disabled={busy} className="px-4 min-h-[44px] rounded-2xl text-sm font-semibold border"
+            style={{ borderColor:"var(--border)", color:fg }}>{t.saveNote}</button>
+        </div>
+        <p role="status" className="text-xs mb-4 min-h-[16px]" style={{ color:sub }}>{esito}</p>
         <p className="text-xs mb-3" style={{ color:sub }}>{t.wantModify}</p>
         <div className="flex flex-col gap-2">
           <button onClick={onEdit} className="w-full min-h-[52px] rounded-2xl text-base font-bold" style={{ background:RED, color:RED_FG }}>

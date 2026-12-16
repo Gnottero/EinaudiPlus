@@ -67,7 +67,7 @@ export const DaySchedule = memo(function DaySchedule({ lang, week, status, roomN
       {target    && <BookModal target={{...target,dayIdx:selDay}} bookings={week} status={status} isDark={false} lang={lang} myRoom={sessionRoom} isAdmin={isAdmin} onConfirm={confirmBooking} onClose={()=>setTarget(null)}/>}
       {modTarget && (
         <ModifyModal
-          target={modTarget} isDark={false} lang={lang}
+          target={modTarget} isDark={false} lang={lang} isAdmin={isAdmin}
           onEdit={()=>{ setTarget({ slotIdx:modTarget.slotIdx, machineId:modTarget.machineId, dayIdx:modTarget.dayIdx, prefillRoom:modTarget.currentRoom }); setModTarget(null); }}
           onDelete={deleteBooking}
           onClose={()=>setModTarget(null)}

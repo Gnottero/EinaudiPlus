@@ -388,7 +388,7 @@ export default function App() {
   const handleBook = useCallback(async (day:number, slot:number, machine:string, room:string, note?:string) => {
     try {
       const s = room === api.DIREZIONE
-        ? await api.bookAsDirezione(day, slot, machine)
+        ? await api.bookAsDirezione(day, slot, machine, note)
         : await api.book(day, slot, machine, room, note);
       setWeek(s.week); setStatus(s.status);
     } catch (e: any) {

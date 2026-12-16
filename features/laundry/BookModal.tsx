@@ -242,7 +242,7 @@ export function BookModal({ target, bookings, status = {}, myRoom, lang, isAdmin
             ) : (
               <p className="text-base font-semibold mb-4" style={{ color:fg }}>{intestatario}</p>
             )}
-            {!perDirezione && (
+            {(
               <input value={note} onChange={(e)=>setNote(e.target.value)} maxLength={140}
                 aria-label={t.noteLabel} placeholder={t.notePlaceholder}
                 className="w-full mb-4 rounded-2xl px-4 min-h-[44px] text-sm border"

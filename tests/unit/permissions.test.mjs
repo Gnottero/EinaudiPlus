@@ -34,6 +34,7 @@ const decide = (claims, action) => { for (const m of MODULI) { const r = m(claim
 const TABELLA = {
   week: "fdo admin",
   bookDirezione: "fdo admin",
+  setBookingNote: "fdo admin",
   setMachineStatus: "fdo admin",
   recurringAddLaundry: "admin",
   overview: "fdo admin",

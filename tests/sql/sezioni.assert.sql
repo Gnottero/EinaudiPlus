@@ -324,3 +324,18 @@ do $$ declare v_id bigint; v_n text; begin
   if position('sciogli' in laundry_snapshot('V30')::text) > 0 then raise exception 'FAIL nota nello snapshot pubblico'; end if;
   raise notice 'ok  %', 'nota assente dallo snapshot pubblico';
 end $$;
+
+-- 067: nota sulla DIREZIONE e modifica della nota
+do $$ declare v_n text; begin
+  perform book_as_direzione(laundry_for_room('V30'), 3, 5, 'W-A', '  porta il sacco  ');
+  select note into v_n from laundry_booking where room = 'DIREZIONE' and day = 3 and slot = 5 and machine_code = 'W-A';
+  if v_n is distinct from 'porta il sacco' then raise exception 'FAIL nota direzione: %', v_n; end if;
+  raise notice 'ok  %', 'nota sul turno della direzione';
+  if (set_booking_note(3, 5, 'W-A', 'x', 'V30'))->>'error' is distinct from 'riservata alla direzione' then raise exception 'FAIL pubblico su direzione'; end if;
+  perform set_booking_note(3, 5, 'W-A', 'nuova', null, laundry_for_room('V30'), true);
+  if (select note from laundry_booking where room = 'DIREZIONE' and day = 3 and slot = 5 and machine_code = 'W-A') <> 'nuova' then raise exception 'FAIL modifica nota'; end if;
+  perform set_booking_note(3, 5, 'W-A', '   ', null, laundry_for_room('V30'), true);
+  if (select note from laundry_booking where room = 'DIREZIONE' and day = 3 and slot = 5 and machine_code = 'W-A') is not null then raise exception 'FAIL nota vuota'; end if;
+  raise notice 'ok  %', 'nota modificata e tolta';
+end $$;
+select _ok('anon non esegue set_booking_note', not has_function_privilege('anon', 'set_booking_note(integer,integer,text,text,text,smallint,boolean)', 'execute'));

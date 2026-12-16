@@ -10,7 +10,7 @@ import { makeAuthorize, PERMESSI as P } from "../../identity/index.js";
 
 export const authorize = makeAuthorize({
   week: P.LAUNDRY_OPERATE, deleteBooking: P.LAUNDRY_OPERATE, forceBook: P.LAUNDRY_OPERATE,
-  bookDirezione: P.LAUNDRY_OPERATE, clearDirezione: P.LAUNDRY_OPERATE,
+  bookDirezione: P.LAUNDRY_OPERATE, clearDirezione: P.LAUNDRY_OPERATE, setBookingNote: P.LAUNDRY_OPERATE,
   setMachineStatus: P.MACHINES_MANAGE,
   recurringAddLaundry: P.OPS_MANAGE,
 });

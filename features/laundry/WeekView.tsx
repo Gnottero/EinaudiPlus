@@ -73,7 +73,7 @@ export const WeekOverview = memo(function WeekOverview({ lang, week, status, roo
       {target     && <BookModal target={target} bookings={week} status={status} isDark={false} lang={lang} myRoom={sessionRoom} isAdmin={isAdmin} onConfirm={confirmBooking} onClose={()=>setTarget(null)}/>}
       {modTarget  && (
         <ModifyModal
-          target={modTarget} isDark={false} lang={lang}
+          target={modTarget} isDark={false} lang={lang} isAdmin={isAdmin}
           onEdit={()=>{ setTarget({ slotIdx:modTarget.slotIdx, machineId:modTarget.machineId, dayIdx:modTarget.dayIdx, prefillRoom:modTarget.currentRoom }); setModTarget(null); }}
           onDelete={deleteBooking}
           onClose={()=>setModTarget(null)}

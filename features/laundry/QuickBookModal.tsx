@@ -54,12 +54,10 @@ export function QuickBookModal({ lang, day, slot, week, status, roomNumber, isAd
           </div>
         )}
 
-        {!(puoDirezione && perDirezione) && (
-          <input value={note} onChange={(e)=>setNote(e.target.value)} maxLength={140}
-            aria-label={t.noteLabel} placeholder={t.notePlaceholder}
-            className="w-full mb-3 rounded-2xl px-4 min-h-[44px] text-sm border"
-            style={{ background:"var(--card)", color:fg, borderColor:div }}/>
-        )}
+        <input value={note} onChange={(e)=>setNote(e.target.value)} maxLength={140}
+          aria-label={t.noteLabel} placeholder={t.notePlaceholder}
+          className="w-full mb-3 rounded-2xl px-4 min-h-[44px] text-sm border"
+          style={{ background:"var(--card)", color:fg, borderColor:div }}/>
 
         <div className="rounded-2xl overflow-hidden border mb-3" style={{ background:surf, borderColor:div }}>
           {washers.map((w, i) => {

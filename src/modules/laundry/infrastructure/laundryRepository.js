@@ -48,8 +48,20 @@ export const laundryRepository = {
     });
   },
 
-  async bookAsDirezione({ laundryId, day, slot, machine }) {
-    return rpc("book_as_direzione", { p_laundry_id: laundryId, p_day: day, p_slot: slot, p_machine: machine });
+  async bookAsDirezione({ laundryId, day, slot, machine, note }) {
+    return rpc("book_as_direzione", { p_laundry_id: laundryId, p_day: day, p_slot: slot, p_machine: machine, p_note: note });
+  },
+
+  /** Percorso pubblico: `p_as_admin` non si manda mai da qui (default false in SQL). */
+  async setNote({ room, day, slot, machine, note }) {
+    return rpc("set_booking_note", { p_room: room, p_day: day, p_slot: slot, p_machine: machine, p_note: note });
+  },
+
+  /** Percorso amministrativo: unico punto dove `p_as_admin: true` può comparire. */
+  async setNoteAsAdmin({ laundryId, day, slot, machine, note }) {
+    return rpc("set_booking_note", {
+      p_laundry_id: laundryId, p_day: day, p_slot: slot, p_machine: machine, p_note: note, p_as_admin: true,
+    });
   },
 
   async addRecurringRule({ laundryId, day, slot, machine, room, note }) {

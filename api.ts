@@ -297,10 +297,18 @@ function laundryIdFor(room: string): number {
   return resolveRoom(getCachedConfig(), room)?.range.laundry_id ?? 1;
 }
 
-export async function bookAsDirezione(day: number, slot: number, machine: string) {
+export async function bookAsDirezione(day: number, slot: number, machine: string, note?: string) {
   return adminAction("bookDirezione", {
     laundry_id: laundryIdFor(currentRoom()), day, slot, machine,
+    ...(note?.trim() ? { note: note.trim() } : {}),
   });
+}
+
+/** Cambia la nota di un turno già prenotato (stringa vuota = la toglie). Percorso pubblico, o admin per i turni DIREZIONE / senza camera. */
+export async function setBookingNote(day: number, slot: number, machine: string, note: string, viaAdmin: boolean) {
+  return viaAdmin
+    ? adminAction("setBookingNote", { laundry_id: laundryIdFor(currentRoom()), day, slot, machine, note })
+    : postAction("note", { day, slot, machine, note, room: currentRoom() });
 }
 
 /**

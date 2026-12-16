@@ -49,7 +49,7 @@ export const REGOLE = Object.freeze({
   // — lavanderia —
   week: ["laundry"], bookDirezione: ["laundry"], laundryUpdate: ["laundry"],
   forceBook: ["laundry", "roomInLaundry"], recurringAddLaundry: ["laundry", "roomInLaundry"],
-  setMachineStatus: ["laundry"], clearDirezione: ["laundry"],
+  setMachineStatus: ["laundry"], clearDirezione: ["laundry"], setBookingNote: ["laundry"],
   // — camere (bici) —
   biciAddRoom: ["room"], biciDeleteRoom: ["room"],
   // — sale comuni —

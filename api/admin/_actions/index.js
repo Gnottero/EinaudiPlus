@@ -41,7 +41,7 @@ export const MUTATIONS = new Set([
   "recurringAddLaundry", "recurringAddSpace", "recurringSetActive",
   "recurringDelete", "applyRecurring", "purge",
   "deletePushSub", "deleteTelegramSub", "broadcastPush",
-  "bookDirezione", "bookSpaceDirezione", "clearDirezione",
+  "bookDirezione", "bookSpaceDirezione", "clearDirezione", "setBookingNote",
   "conferenzaAdd", "conferenzaUpdate", "conferenzaDelete",
   "conferenzaSkip", "conferenzaMove", "conferenzaResetOccorrenza",
   "accountCreate", "accountSetPassword", "accountSetActive", "accountDelete", "accountSetCamera", "accountSetSection",

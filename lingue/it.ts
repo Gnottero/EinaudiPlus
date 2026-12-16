@@ -78,6 +78,7 @@ const it = {
   confirm:  "Conferma", cancel: "Annulla", modify: "Modifica stanza", delete: "Elimina prenotazione",
   forMe:    (r: string): string => `Per me — Camera ${r}`,
   noteLabel: "Nota per il promemoria (facoltativa)",
+  editNote: "Cambia nota", editNoteLabel: "Nota (lascia vuoto per toglierla)", saveNote: "Salva nota", noteSaved: "Nota salvata",
   notePlaceholder: "Es. metti lo sciogli-macchia",
   forOther: "Per qualcun altro",
   forDirezione: "Per la Direzione",
