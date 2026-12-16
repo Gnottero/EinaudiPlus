@@ -53,7 +53,7 @@ const FUNZIONI: { key: string; label: string }[] = [
   { key: "feedback", label: "Segnalazioni" },
 ];
 
-const PALETTE = ["#f97316", "#eab308", "#22c55e", "#3b82f6", "#a855f7", "#ec4899", "#14b8a6", "#ef4444"];
+const PALETTE = ["#e98103", "#ffee05", "#82fec8", "#82a4fe", "#8e29f1", "#fe33a1", "#00dab6", "#e00e2e"];
 const MAX_COPPIE = 8;
 
 /** Contatore - / N / + (niente select a 3 voci: si sceglie qualunque numero). */

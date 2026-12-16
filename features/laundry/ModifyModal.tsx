@@ -49,7 +49,7 @@ export function ModifyModal({ target, lang, isAdmin, onEdit, onDelete, onClose }
       sopra={`${t.days[target.dayIdx]} ${DAYS_DATE[target.dayIdx]} ${monShort(target.dayIdx, t.mesiBrevi)} · ${t.lavBreve} ${target.machineId[2]}`}>
         <p className="text-base mb-6 flex items-center gap-1.5 flex-wrap" style={{ color:sub }}>
           <span>{t.bookedBy(target.currentRoom).replace(target.currentRoom, "")}</span>
-          {pianoDi(target.currentRoom) && <span className="size-2 rounded-full shrink-0" style={{ background:colorePiano(pianoDi(target.currentRoom)!) }}/>}
+          {pianoDi(target.currentRoom) && <span className="size-2 rounded-full shrink-0" style={{ background:colorePiano(pianoDi(target.currentRoom)!), boxShadow: "inset 0 0 0 1px rgba(0,0,0,.45)" }}/>}
           <span style={{ color:fg, fontWeight:600 }}>{numeroCamera(target.currentRoom)}</span>
         </p>
         {puoNota && <>

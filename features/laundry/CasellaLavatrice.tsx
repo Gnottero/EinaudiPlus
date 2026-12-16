@@ -29,7 +29,7 @@ export function CasellaLavatrice({ lang, mid, room, myRoom, isPast, status, quan
         isMe ? { background:RED, borderColor:RED, color:RED_FG }
         : room ? {
             // Mescolato col bianco: pastello chiaro in ogni tema, testo scuro leggibile.
-            background: piano ? `color-mix(in srgb, ${colorePiano(piano)} 28%, white)` : "var(--secondary)",
+            background: piano ? `color-mix(in srgb, ${colorePiano(piano)} 60%, white)` : "var(--secondary)",
             borderColor: "transparent", color: piano ? "#111" : sub,
           }
         : rotta ? { background:`color-mix(in srgb, ${OOS_C} 8%, transparent)`, borderColor:OOS_C, color:OOS_T }

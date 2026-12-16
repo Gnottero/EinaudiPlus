@@ -49,6 +49,8 @@ run_assert() { # $1 = etichetta, $2 = file di asserzioni
   local out; out=$(q -q < "tests/sql/${2:-sezioni.assert.sql}" 2>&1) || { echo "$out" | grep -E "FAIL|ERROR"; echo "$1: FALLITO"; exit 1; }
   echo "  $(echo "$out" | grep -c 'NOTICE:  ok') asserzioni ok"; echo "$1: PASSATO"
 }
+q -q -1 < supabase/migrations/070-colori-piani.sql >/dev/null
+q -q -1 < supabase/migrations/070-colori-piani.sql >/dev/null   # idempotente
 run_assert UPGRADE
 
 echo "== rebuild (file consolidati) =="
@@ -60,12 +62,14 @@ q -q -1 < supabase/migrations/067-note-direzione-e-modifica.sql >/dev/null
 q -q -1 < supabase/migrations/068-leggi-nota.sql >/dev/null
 q -q -1 < supabase/migrations/069-nota-solo-intestatario.sql >/dev/null
 q -q < supabase/permessi.sql >/dev/null
+q -q -1 < supabase/migrations/070-colori-piani.sql >/dev/null
+q -q -1 < supabase/migrations/070-colori-piani.sql >/dev/null   # idempotente
 run_assert REBUILD
 
 echo "== collegio su database aggiornato (061 -> 064) =="
 fresh; base
 q -q < tests/sql/legacy-seed.sql >/dev/null
-for m in 061-sezioni 062-sezioni-ux 063-eventi-e-rimozione-sezione 064-sezioni-collegio 065-durata-turno 066-note-prenotazione 067-note-direzione-e-modifica 068-leggi-nota 069-nota-solo-intestatario; do q -q -1 < supabase/migrations/$m.sql >/dev/null; done
+for m in 061-sezioni 062-sezioni-ux 063-eventi-e-rimozione-sezione 064-sezioni-collegio 065-durata-turno 066-note-prenotazione 067-note-direzione-e-modifica 068-leggi-nota 069-nota-solo-intestatario 070-colori-piani; do q -q -1 < supabase/migrations/$m.sql >/dev/null; done
 q -q < supabase/permessi.sql >/dev/null
 # il seed ha gia' prenotazioni: le asserzioni partono da lavanderie libere
 q -q -c "delete from laundry_booking; delete from space_booking" >/dev/null

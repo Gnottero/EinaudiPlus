@@ -23,7 +23,8 @@ import { getCachedConfig, resolveRoom, type SectionConfig } from "./sectionsApi"
 export interface Gruppo { key: string; label: string; color: string; ordine: number }
 
 /** Colori di ripiego per un intervallo a cui l'amministratore non ha ancora dato un colore. */
-const RIPIEGO = ["#f97316", "#eab308", "#22c55e", "#ef4444", "#3b82f6", "#a855f7", "#14b8a6", "#ec4899"];
+// Scelti per restare distinguibili anche con daltonismo (protan, deutan, tritan): cambiano in chiarezza, non solo in tinta.
+const RIPIEGO = ["#e98103", "#ffee05", "#82fec8", "#e00e2e", "#82a4fe", "#8e29f1", "#00dab6", "#fe33a1"];
 
 function gruppoDi_(config: SectionConfig, room: string | null | undefined): Gruppo | null {
   const where = resolveRoom(config, room);

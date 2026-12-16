@@ -270,7 +270,7 @@ select _ok('... salvati',
 select _ok('colore non valido respinto',
   not (section_admin_set_range_style((select min(id) from section_range), null, 'rosso')->>'ok')::boolean);
 select _ok('intervallo inesistente', section_admin_set_range_style(999999, null, '#000000')->>'error' = 'intervallo non trovato');
-select _ok('seed: la Manica ha il suo colore', exists (select 1 from section_range where label in ('Manica') and color = '#f97316'));
+select _ok('seed: la Manica ha il suo colore', exists (select 1 from section_range where label in ('Manica') and color = '#e98103'));
 
 -- Permessi delle funzioni nuove
 select _ok('anon non esegue resource_actors', not has_function_privilege('anon', 'resource_actors(text,bigint)', 'execute'));

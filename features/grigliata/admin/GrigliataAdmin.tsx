@@ -504,8 +504,8 @@ export function GrigliataAdmin() {
       position: "relative" as const,
       display: "flex", flexDirection: "column" as const, alignItems: "center", justifyContent: "center", gap: 2,
       padding: "10px 8px", borderRadius: 12, minHeight: 56,
-      background: confermato ? `color-mix(in srgb, ${colore} 12%, var(--card))` : "var(--secondary)",
-      border: `1px solid ${confermato ? `color-mix(in srgb, ${colore} 32%, var(--border))` : "var(--border)"}`,
+      background: confermato ? `color-mix(in srgb, ${colore} 30%, var(--card))` : "var(--secondary)",
+      border: `1px solid ${confermato ? `color-mix(in srgb, ${colore} 70%, var(--border))` : "var(--border)"}`,
       color: "var(--foreground)",
       cursor: "pointer",
       opacity: busy ? 0.6 : 1,
@@ -519,7 +519,7 @@ export function GrigliataAdmin() {
             i casi diversi saltano all'occhio. */}
         <span style={{
           fontSize: 9, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.02em",
-          color: confermato ? colore : "var(--muted-foreground)",
+          color: confermato ? `color-mix(in srgb, ${colore} 40%, var(--foreground))` : "var(--muted-foreground)",
           maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
         }}>
           {etichetta(a)}
@@ -543,7 +543,7 @@ export function GrigliataAdmin() {
             residente). Solo se almeno uno lo è — altrimenti è rumore su
             ogni pastiglia confermata. */}
         {confermato && a.ticket.some((t) => t.usato) && (
-          <span style={{ fontSize: 8, color: colore, display: "flex", alignItems: "center", gap: 2 }}>
+          <span style={{ fontSize: 8, color: `color-mix(in srgb, ${colore} 40%, var(--foreground))`, display: "flex", alignItems: "center", gap: 2 }}>
             <Ticket size={9} /> {a.ticket.filter((t) => t.usato).length}/{a.ticket.length} ritirati
           </span>
         )}
@@ -551,7 +551,7 @@ export function GrigliataAdmin() {
           <span style={{
             position: "absolute", top: -5, right: -5, width: 15, height: 15, borderRadius: 99,
             display: "flex", alignItems: "center", justifyContent: "center",
-            background: colore, color: "#fff", border: "2px solid var(--card)",
+            background: `color-mix(in srgb, ${colore} 40%, var(--foreground))`, color: "var(--card)", border: "2px solid var(--card)",
           }}>
             <Check size={9} />
           </span>
@@ -578,7 +578,7 @@ export function GrigliataAdmin() {
     return (
       <div style={{ marginBottom: 18 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 7, marginBottom: 8 }}>
-          {colore && <span style={{ width: 9, height: 9, borderRadius: 99, background: colore, flexShrink: 0 }} />}
+          {colore && <span style={{ width: 9, height: 9, borderRadius: 99, background: colore, flexShrink: 0, boxShadow: "inset 0 0 0 1px rgba(0,0,0,.45)" }} />}
           <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.04em", textTransform: "uppercase", ...S.sub }}>
             {titolo} · {righe.length}
           </p>

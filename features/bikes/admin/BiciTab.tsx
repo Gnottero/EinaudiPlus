@@ -46,11 +46,11 @@ function CameraChip({ room, creatoDa, colore, sistemista, onClick }: {
     position: "relative" as const,
     display: "flex", alignItems: "center", justifyContent: "center", gap: 6,
     padding: "9px 10px", borderRadius: 12, fontSize: 13, fontWeight: 700, fontFamily: "monospace",
-    background: `color-mix(in srgb, ${colore} 12%, var(--card))`,
-    border: `1px solid color-mix(in srgb, ${colore} 32%, var(--border))`,
+    background: `color-mix(in srgb, ${colore} 30%, var(--card))`,
+    border: `1px solid color-mix(in srgb, ${colore} 70%, var(--border))`,
     color: "var(--foreground)",
   } as const;
-  const icona = <span style={{ color: colore, display: "flex", flexShrink: 0 }}><IconaBici /></span>;
+  const icona = <span style={{ color: `color-mix(in srgb, ${colore} 40%, var(--foreground))`, display: "flex", flexShrink: 0 }}><IconaBici /></span>;
   // Segno persistente, non un messaggio che si legge una volta sola e sparisce:
   // la prossima persona di turno alla reception deve poter vedere "questa
   // l'ho assegnata io" tornando su questa stessa lista domani.
@@ -58,7 +58,7 @@ function CameraChip({ room, creatoDa, colore, sistemista, onClick }: {
     <span title="Assegnata dalla reception, non dal residente" style={{
       position: "absolute", top: -5, right: -5, width: 15, height: 15, borderRadius: 99,
       display: "flex", alignItems: "center", justifyContent: "center",
-      background: colore, color: "#fff", border: "2px solid var(--card)",
+      background: `color-mix(in srgb, ${colore} 40%, var(--foreground))`, color: "var(--card)", border: "2px solid var(--card)",
     }}>
       <IconaReception />
     </span>
@@ -212,7 +212,7 @@ export function Bici({ sistemista }: { sistemista: boolean }) {
             return (
               <div key={p.key}>
                 <div style={{ display: "flex", alignItems: "center", gap: 7, marginBottom: 7 }}>
-                  <span style={{ width: 9, height: 9, borderRadius: 99, background: colore, flexShrink: 0 }} />
+                  <span style={{ width: 9, height: 9, borderRadius: 99, background: colore, flexShrink: 0, boxShadow: "inset 0 0 0 1px rgba(0,0,0,.45)" }} />
                   <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.04em", textTransform: "uppercase", ...S.sub }}>
                     {nomePiano(p)} · {camere.length}
                   </p>

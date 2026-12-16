@@ -56,8 +56,10 @@ export function Timeline({ room, bookings, myRoom }: { room: RoomKind; bookings:
               title={`${b.name} · ${fmtMin(b.start)}–${fmtMin(b.end)}`}
               style={{
                 left: pct(left), width: `${((right - left) / span) * 100}%`, minWidth: "10px",
-                background: piano ? `color-mix(in srgb, ${colorePiano(piano)} ${isMe ? 72 : 32}%, white)` : pieno,
+                background: piano ? `color-mix(in srgb, ${colorePiano(piano)} ${isMe ? 80 : 55}%, white)` : pieno,
                 borderLeft: "1px solid var(--background)",
+                // La propria si riconosce anche senza colore.
+                boxShadow: isMe ? "inset 0 0 0 2px #111" : undefined,
               }}>
               <span className="text-[10px] font-semibold leading-none truncate w-full text-center" style={{ color: piano ? "#111" : "#fff" }}>{b.name}</span>
             </div>

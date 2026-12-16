@@ -95,12 +95,12 @@ insert into section_range (section_id, label, room_from, room_to, laundry_id, co
 select s.id, r.label, r.f, r.t, l.id, r.col
 from section s
 cross join (values
-  ('Manica',            1,  50, 'manica',    '#f97316'),
-  ('1° piano',        101, 136, 'valentino', '#eab308'),
-  ('2° piano',        201, 236, 'valentino', '#22c55e'),
-  ('3° piano',        301, 336, 'valentino', '#ef4444'),
-  ('4° piano',        401, 436, 'valentino', '#3b82f6'),
-  ('Basso fabbricato', 501, 536, 'valentino', '#a855f7')
+  ('Manica',            1,  50, 'manica',    '#e98103'),
+  ('1° piano',        101, 136, 'valentino', '#ffee05'),
+  ('2° piano',        201, 236, 'valentino', '#82fec8'),
+  ('3° piano',        301, 336, 'valentino', '#e00e2e'),
+  ('4° piano',        401, 436, 'valentino', '#82a4fe'),
+  ('Basso fabbricato', 501, 536, 'valentino', '#8e29f1')
 ) as r(label, f, t, lslug, col)
 join laundry l on l.slug = r.lslug
 where s.code = 'V'
