@@ -46,6 +46,9 @@ const etichettaData = (iso: string) =>
 export function Accounts({ me, myRole }: { me: string | null; myRole: Role | null }) {
   const [items, setItems] = useState<Account[]>([]);
   const [busy, setBusy] = useState(false);
+  const [cerca, setCerca] = useState("");
+  // "" = tutte le sezioni, "sa" = solo superadmin (senza sezione), altrimenti l'id della sezione.
+  const [filtroSezione, setFiltroSezione] = useState<string>("");
   const [msg, setMsg] = useState<string | null>(null);
 
   const [username, setUsername] = useState("");
@@ -64,6 +67,11 @@ export function Accounts({ me, myRole }: { me: string | null; myRole: Role | nul
     const x = sezioni.find((z) => z.id === id);
     return x ? `${x.code} · ${x.name}` : id ? `#${id}` : "—";
   };
+
+  const q = cerca.trim().toLowerCase();
+  const visibili = items.filter((a) =>
+    (filtroSezione === "" || (filtroSezione === "sa" ? a.section_id == null : String(a.section_id) === filtroSezione)) &&
+    (!q || a.username.toLowerCase().includes(q) || a.ruolo.includes(q) || (a.camera ?? "").toLowerCase().includes(q)));
 
   // L'account per cui si sta scrivendo una nuova password, se ce n'e' uno.
   const [reset, setReset] = useState<{ id: number; password: string } | null>(null);
@@ -212,10 +220,23 @@ export function Accounts({ me, myRole }: { me: string | null; myRole: Role | nul
       </div>
 
       <div style={{ ...S.card, padding: 18 }}>
-        <h2 style={{ fontSize: 20, fontWeight: 700, letterSpacing: "-0.01em", marginBottom: 12 }}>Account ({items.length})</h2>
+        <h2 style={{ fontSize: 20, fontWeight: 700, letterSpacing: "-0.01em", marginBottom: 12 }}>Account ({visibili.length}{visibili.length !== items.length ? ` di ${items.length}` : ""})</h2>
+        <div className="adm-form" style={{ marginBottom: 12 }}>
+          <input style={S.input} type="search" placeholder="Cerca per nome utente, ruolo o camera"
+                 aria-label="Cerca account" value={cerca} onChange={(e) => setCerca(e.target.value)} />
+          {superadmin && (
+            <select style={S.input} aria-label="Filtra per sezione" value={filtroSezione}
+                    onChange={(e) => setFiltroSezione(e.target.value)}>
+              <option value="">Tutte le sezioni</option>
+              {sezioni.map((x) => <option key={x.id} value={x.id}>{x.code} · {x.name}</option>)}
+              <option value="sa">Solo superadmin</option>
+            </select>
+          )}
+        </div>
+        {items.length > 0 && visibili.length === 0 && <p style={{ fontSize: 13, ...S.sub }}>Nessun account corrisponde.</p>}
         {items.length === 0 && <p style={{ fontSize: 13, ...S.sub }}>Nessun account creato dal pannello.</p>}
         <div style={{ display: "grid", gap: 6 }}>
-          {items.map((a) => (
+          {visibili.map((a) => (
             <div key={a.id}>
               <div className="adm-rule" style={{ opacity: a.attivo ? 1 : 0.5 }}>
                 {/* Larghezza fissa: "SISTEMISTA" e "FDO" hanno lunghezze
