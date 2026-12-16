@@ -385,11 +385,11 @@ export default function App() {
   // Un solo punto d'ingresso per tutte e tre le viste: se la camera è
   // DIREZIONE la richiesta passa dall'endpoint amministrativo (autorizzato dal
   // cookie di sessione, non dal client), altrimenti dal percorso normale.
-  const handleBook = useCallback(async (day:number, slot:number, machine:string, room:string) => {
+  const handleBook = useCallback(async (day:number, slot:number, machine:string, room:string, note?:string) => {
     try {
       const s = room === api.DIREZIONE
         ? await api.bookAsDirezione(day, slot, machine)
-        : await api.book(day, slot, machine, room);
+        : await api.book(day, slot, machine, room, note);
       setWeek(s.week); setStatus(s.status);
     } catch (e: any) {
       // La sessione DIREZIONE e' scaduta proprio mentre si tentava di

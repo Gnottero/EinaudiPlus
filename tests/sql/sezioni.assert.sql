@@ -312,3 +312,15 @@ select _ok('elimina sezione senza account', (section_admin_delete((select id fro
 select _ok('eliminata con gli eventi a cascata', not exists (select 1 from section where code='Q')
   and not exists (select 1 from grigliata_evento where titolo = 'Tombolata Q'));
 select _ok('anon non esegue section_admin_delete', not has_function_privilege('anon', 'section_admin_delete(smallint)', 'execute'));
+
+-- 066: nota sulla prenotazione, troncata a 140 e mostrata solo nel promemoria 'pre'
+do $$ declare v_id bigint; v_n text; begin
+  perform book_laundry('V30', 2, 6, 'W-A', false, null, '  sciogli-macchia  ');
+  select id, note into v_id, v_n from laundry_booking where room = 'V30' and day = 2 and slot = 6 and machine_code = 'W-A';
+  raise notice 'ok  %', 'nota salvata e ripulita'; if v_n is distinct from 'sciogli-macchia' then raise exception 'FAIL nota: %', v_n; end if;
+  if (select (book_laundry('V31', 2, 7, 'W-A', false, null, repeat('x', 500)))->>'ok' is distinct from 'true') then raise exception 'FAIL nota lunga'; end if;
+  if (select length(note) from laundry_booking where room = 'V31' and day = 2 and slot = 7) <> 140 then raise exception 'FAIL troncamento'; end if;
+  raise notice 'ok  %', 'nota lunga troncata a 140';
+  if position('sciogli' in laundry_snapshot('V30')::text) > 0 then raise exception 'FAIL nota nello snapshot pubblico'; end if;
+  raise notice 'ok  %', 'nota assente dallo snapshot pubblico';
+end $$;

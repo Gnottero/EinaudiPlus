@@ -39,7 +39,7 @@ export function useInvio(attivo: boolean, azione: () => void) {
  */
 export function useSlotActions({ lang, week, onBook, onClear }: {
   lang: Lang; week: WeekData;
-  onBook: (day: number, slot: number, machine: string, room: string) => Promise<void>;
+  onBook: (day: number, slot: number, machine: string, room: string, note?: string) => Promise<void>;
   onClear: (day: number, slot: number, machine: string) => Promise<void>;
 }) {
   const t = T[lang];
@@ -49,10 +49,10 @@ export function useSlotActions({ lang, week, onBook, onClear }: {
   const fail = (e: unknown) => { setToast(errMsg(e, lang)); setToastUndo(null); };
   const undoWith = (fn: () => Promise<void>) => () => { fn().catch((e) => setToast(errMsg(e, lang))); };
 
-  async function confirmBooking(day: number, slot: number, machine: string, room: string) {
+  async function confirmBooking(day: number, slot: number, machine: string, room: string, note?: string) {
     try {
       if (week[day]?.[slot]?.[machine]) await onClear(day, slot, machine);
-      await onBook(day, slot, machine, room);
+      await onBook(day, slot, machine, room, note);
       setToast(t.slotConfirmed);
       setToastUndo(() => undoWith(() => onClear(day, slot, machine)));
     } catch (e) { fail(e); }

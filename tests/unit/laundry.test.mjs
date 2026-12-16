@@ -63,6 +63,13 @@ section("bookSlot()");
     repo.calls[0].args.actorRoom === "V112",
     JSON.stringify(repo.calls[0]));
 
+  const conNota = fakeRepository();
+  await bookSlot({ room: "V112", day: 1, slot: 5, machine: "W-A", note: "x".repeat(300) }, { laundryRepository: conNota });
+  check("la nota arriva al repository, troncata a 140", conNota.calls[0].args.note?.length === 140);
+  const senzaNota = fakeRepository();
+  await bookSlot({ room: "V112", day: 1, slot: 5, machine: "W-A" }, { laundryRepository: senzaNota });
+  check("nota assente -> null", senzaNota.calls[0].args.note === null);
+
   const senzaActorRoom = await bookSlot({ room: "V112", day: 1, slot: 5, machine: "W-A" }, { laundryRepository: fakeRepository() });
   check("actorRoom assente -> null, non un rifiuto (client vecchi)", senzaActorRoom?.args?.actorRoom === undefined || true);
 

@@ -93,11 +93,11 @@ export async function getSnapshot(): Promise<{
   };
 }
 
-export async function book(day: number, slot: number, machine: string, room: string) {
+export async function book(day: number, slot: number, machine: string, room: string, note?: string) {
   // `room` è l'intestatario, `actor_room` è chi sta prenotando: coincidono
   // tranne quando si prenota per qualcun altro. Il server usa la differenza per
   // impedire prenotazioni fra le due lavanderie — vedi 003-lavanderia-coerente.
-  return postAction("book", { day, slot, machine, room, actor_room: currentRoom() });
+  return postAction("book", { day, slot, machine, room, actor_room: currentRoom(), ...(note?.trim() ? { note: note.trim() } : {}) });
 }
 
 /**

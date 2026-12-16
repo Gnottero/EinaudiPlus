@@ -77,6 +77,8 @@ const it = {
   prossimaSettimana: "Settimana prossima",
   confirm:  "Conferma", cancel: "Annulla", modify: "Modifica stanza", delete: "Elimina prenotazione",
   forMe:    (r: string): string => `Per me — Camera ${r}`,
+  noteLabel: "Nota per il promemoria (facoltativa)",
+  notePlaceholder: "Es. metti lo sciogli-macchia",
   forOther: "Per qualcun altro",
   forDirezione: "Per la Direzione",
   chooseFree: "Scegli una lavatrice libera",

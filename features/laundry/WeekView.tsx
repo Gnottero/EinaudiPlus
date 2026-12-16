@@ -17,7 +17,7 @@ import { RED, RED_FG, ORANGE_T, OOS_C, OOS_T, GREEN, GREEN_T, type Theme } from 
 
 export const WeekOverview = memo(function WeekOverview({ lang, week, status, roomNumber: sessionRoom, onBook, onClear, isAdmin, onScreen }: {
   theme: Theme; lang: Lang; week: WeekData; status: StatusData; roomNumber: string;
-  onBook: (day:number, slot:number, machine:string, room:string)=>Promise<void>;
+  onBook: (day:number, slot:number, machine:string, room:string, note?:string)=>Promise<void>;
   onClear: (day:number, slot:number, machine:string)=>Promise<void>;
   isAdmin: boolean;
   onScreen: (i: number) => void;
@@ -47,11 +47,11 @@ export const WeekOverview = memo(function WeekOverview({ lang, week, status, roo
     if (box && riga) box.scrollTop = Math.max(0, riga.offsetTop - box.clientHeight / 3);
   }, []);
 
-  function confirmBooking(room: string) {
+  function confirmBooking(room: string, note?: string) {
     if (!target) return;
     const ti = target;
     setTarget(null);
-    return bookSlot(ti.dayIdx ?? TODAY_DOW, ti.slotIdx, ti.machineId, room);
+    return bookSlot(ti.dayIdx ?? TODAY_DOW, ti.slotIdx, ti.machineId, room, note);
   }
 
   function deleteBooking() {
