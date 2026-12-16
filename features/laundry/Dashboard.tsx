@@ -32,7 +32,7 @@ export const Dashboard = memo(function Dashboard({ lang, week, status, roomNumbe
   /** Con una sessione admin, la prenotazione rapida offre anche "per la Direzione". */
   isAdmin?: boolean;
   favs: Fav[]; onToggleFav: (day:number, slot:number)=>void;
-  onBook: (day:number, slot:number, machine:string, room:string)=>Promise<void>;
+  onBook: (day:number, slot:number, machine:string, room:string, note?:string)=>Promise<void>;
   onClear: (day:number, slot:number, machine:string)=>Promise<void>;
   // Porta al giornaliero: e' la vista con le fasce di oggi gia' davanti,
   // il posto piu' diretto per prenotare un turno adesso. Chi vuole guardare
@@ -116,9 +116,9 @@ export const Dashboard = memo(function Dashboard({ lang, week, status, roomNumbe
 
   // Prenota una lavatrice scelta a mano (dal modale dei preferiti).
   // Rilancia l'errore così il modale resta aperto e lo mostra.
-  async function quickBook(day: number, s: number, mid: string, perDirezione = false) {
+  async function quickBook(day: number, s: number, mid: string, perDirezione = false, note?: string) {
     if (!roomNumber) return;
-    await onBook(day, s, mid, perDirezione ? api.DIREZIONE : roomNumber);
+    await onBook(day, s, mid, perDirezione ? api.DIREZIONE : roomNumber, note);
     setToast(t.slotConfirmed);
     setToastUndo(() => () => { onClear(day, s, mid).catch((e) => setToast(errMsg(e, lang))); });
   }
