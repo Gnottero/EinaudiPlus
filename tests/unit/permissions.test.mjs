@@ -35,6 +35,7 @@ const TABELLA = {
   week: "fdo admin",
   bookDirezione: "fdo admin",
   setBookingNote: "fdo admin",
+  getBookingNote: "fdo admin",
   setMachineStatus: "fdo admin",
   recurringAddLaundry: "admin",
   overview: "fdo admin",

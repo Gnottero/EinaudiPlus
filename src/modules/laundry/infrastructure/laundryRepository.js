@@ -52,6 +52,14 @@ export const laundryRepository = {
     return rpc("book_as_direzione", { p_laundry_id: laundryId, p_day: day, p_slot: slot, p_machine: machine, p_note: note });
   },
 
+  async getNote({ room, day, slot, machine }) {
+    return rpc("get_booking_note", { p_room: room, p_day: day, p_slot: slot, p_machine: machine });
+  },
+
+  async getNoteAsAdmin({ laundryId, day, slot, machine }) {
+    return rpc("get_booking_note", { p_laundry_id: laundryId, p_day: day, p_slot: slot, p_machine: machine, p_as_admin: true });
+  },
+
   /** Percorso pubblico: `p_as_admin` non si manda mai da qui (default false in SQL). */
   async setNote({ room, day, slot, machine, note }) {
     return rpc("set_booking_note", { p_room: room, p_day: day, p_slot: slot, p_machine: machine, p_note: note });

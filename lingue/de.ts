@@ -63,7 +63,7 @@ const de: Testi = {
   confirm:  "Bestätigen", cancel: "Abbrechen", modify: "Zimmer ändern", delete: "Buchung löschen",
   forMe:    (r: string) => `Für mich — Zimmer ${r}`,
   noteLabel: "Notiz für die Erinnerung (optional)",
-  editNote: "Notiz ändern", editNoteLabel: "Notiz (leer lassen zum Entfernen)", saveNote: "Notiz speichern", noteSaved: "Notiz gespeichert",
+  editNoteLabel: "Notiz (leer lassen zum Entfernen)", saveNote: "Notiz speichern", noteSaved: "Notiz gespeichert",
   notePlaceholder: "z. B. Fleckenentferner nicht vergessen",
   forOther: "Für jemand anderen",
   forDirezione: "Für die Verwaltung",

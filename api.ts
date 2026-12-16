@@ -304,6 +304,14 @@ export async function bookAsDirezione(day: number, slot: number, machine: string
   });
 }
 
+/** La nota di un turno prenotato (il residente legge solo quelle della propria camera). */
+export async function getBookingNote(day: number, slot: number, machine: string, viaAdmin: boolean): Promise<string> {
+  const r = viaAdmin
+    ? await adminAction("getBookingNote", { laundry_id: laundryIdFor(currentRoom()), day, slot, machine })
+    : await postAction("noteGet", { day, slot, machine, room: currentRoom() });
+  return r?.note ?? "";
+}
+
 /** Cambia la nota di un turno già prenotato (stringa vuota = la toglie). Percorso pubblico, o admin per i turni DIREZIONE / senza camera. */
 export async function setBookingNote(day: number, slot: number, machine: string, note: string, viaAdmin: boolean) {
   return viaAdmin

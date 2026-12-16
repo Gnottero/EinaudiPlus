@@ -339,3 +339,13 @@ do $$ declare v_n text; begin
   raise notice 'ok  %', 'nota modificata e tolta';
 end $$;
 select _ok('anon non esegue set_booking_note', not has_function_privilege('anon', 'set_booking_note(integer,integer,text,text,text,smallint,boolean)', 'execute'));
+
+-- 068: leggere la nota di un turno
+do $$ begin
+  perform book_laundry('V30', 4, 2, 'W-A', false, null, 'ciao');
+  if (get_booking_note(4, 2, 'W-A', 'V30'))->>'note' is distinct from 'ciao' then raise exception 'FAIL lettura nota propria'; end if;
+  if (get_booking_note(4, 2, 'W-A', 'V31'))->>'note' is not null then raise exception 'FAIL lettura nota altrui'; end if;
+  if (get_booking_note(4, 2, 'W-A', null, laundry_for_room('V30'), true))->>'note' is distinct from 'ciao' then raise exception 'FAIL lettura admin'; end if;
+  raise notice 'ok  %', 'get_booking_note: propria si, altrui no, admin si';
+end $$;
+select _ok('anon non esegue get_booking_note', not has_function_privilege('anon', 'get_booking_note(integer,integer,text,text,smallint,boolean)', 'execute'));

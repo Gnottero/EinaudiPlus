@@ -1,7 +1,7 @@
 // Azioni admin del dominio: laundry. Ogni azione riceve il contesto già autorizzato
 // e risolto da api/admin/data.js ({ body, me, A, R, plan, config }) e torna il risultato.
 
-import { adminWeek, adminSetMachineStatus, adminDeleteBooking, adminForceBook, adminBookAsDirezione, adminClearAsDirezione, setBookingNote } from "../../../src/modules/laundry/index.js";
+import { adminWeek, adminSetMachineStatus, adminDeleteBooking, adminForceBook, adminBookAsDirezione, adminClearAsDirezione, setBookingNote, getBookingNote } from "../../../src/modules/laundry/index.js";
 import { sampleRoomForLaundry } from "../../../src/modules/sections/index.js";
 
 export const actions = {
@@ -17,6 +17,8 @@ export const actions = {
       machine: body.machine, room: body.room,
     }),
   bookDirezione: ({ body }) => adminBookAsDirezione({ laundryId: body.laundry_id, day: body.day, slot: body.slot, machine: body.machine, note: body.note }),
+  getBookingNote: ({ body }) =>
+    getBookingNote({ asAdmin: true, laundryId: body.laundry_id, day: body.day, slot: body.slot, machine: body.machine }),
   setBookingNote: ({ body }) =>
     setBookingNote({ asAdmin: true, laundryId: body.laundry_id, day: body.day, slot: body.slot, machine: body.machine, note: body.note }),
   // Liberare un turno, compresi quelli della DIREZIONE che dal percorso

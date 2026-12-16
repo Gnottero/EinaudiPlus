@@ -21,3 +21,17 @@ export async function setBookingNote({ room, laundryId, day, slot, machine, note
   }
   return laundryRepository.setNote({ ...base, room: parseRoomNumber(room) });
 }
+
+/** Legge la nota di un turno (per precompilare la modifica). Stessi percorsi di setBookingNote. */
+export async function getBookingNote({ room, laundryId, day, slot, machine, asAdmin = false }, { laundryRepository }) {
+  const d = parseIntInRange(day, DAY_MIN, DAY_MAX);
+  const s = parseIntInRange(slot, SLOT_MIN, SLOT_MAX);
+  if (d === null || s === null) throw new ValidationError("giorno o turno non valido");
+  const base = { day: d, slot: s, machine: String(machine || "") };
+  if (asAdmin) {
+    const lid = parseIntInRange(laundryId, LAUNDRY_ID_MIN, LAUNDRY_ID_MAX);
+    if (lid === null) throw new ValidationError('campo "laundry_id" non valido');
+    return laundryRepository.getNoteAsAdmin({ ...base, laundryId: lid });
+  }
+  return laundryRepository.getNote({ ...base, room: parseRoomNumber(room) });
+}

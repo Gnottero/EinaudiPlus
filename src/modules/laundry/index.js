@@ -22,7 +22,7 @@ import { adminDeleteBooking as _adminDeleteBooking } from "./application/adminDe
 import { adminForceBook as _adminForceBook } from "./application/adminForceBook.js";
 import { adminBookAsDirezione as _adminBookAsDirezione } from "./application/adminBookAsDirezione.js";
 import { adminClearAsDirezione as _adminClearAsDirezione } from "./application/adminClearAsDirezione.js";
-import { setBookingNote as _setBookingNote } from "./application/setBookingNote.js";
+import { setBookingNote as _setBookingNote, getBookingNote as _getBookingNote } from "./application/setBookingNote.js";
 import { adminAddRecurringRule as _adminAddRecurringRule } from "./application/adminAddRecurringRule.js";
 
 export { authorize } from "./domain/policy.js";
@@ -47,6 +47,10 @@ export async function clearSlot(input) {
 
 export async function setBookingNote(input) {
   return _setBookingNote(input, deps);
+}
+
+export async function getBookingNote(input) {
+  return _getBookingNote(input, deps);
 }
 
 export async function adminWeek(input) {

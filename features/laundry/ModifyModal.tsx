@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import * as api from "../../api";
 import { currentRoom } from "../../sectionsApi";
 import { Foglio } from "../resident-shared/Foglio";
@@ -20,16 +20,23 @@ export function ModifyModal({ target, lang, isAdmin, onEdit, onDelete, onClose }
   const fg   = "var(--foreground)";
   const sub  = "var(--gray-accessible-text)";
 
-  // La nota non è nello snapshot pubblico, quindi non si può precompilare:
-  // vuoto + "Salva" la toglie. I turni della Direzione (e un admin senza
+  // La nota non è nello snapshot pubblico: si legge a parte (getBookingNote).
+  // Vuoto + "Salva" la toglie. I turni della Direzione (e un admin senza
   // camera propria) passano dal percorso amministrativo, come la cancellazione.
+  const viaAdmin = target.currentRoom === api.DIREZIONE || (isAdmin && !currentRoom());
   const [nota, setNota] = useState("");
+  // Precompila con la nota già salvata (il server la dà solo a chi può leggerla).
+  useEffect(() => {
+    let vivo = true;
+    api.getBookingNote(target.dayIdx, target.slotIdx, target.machineId, viaAdmin)
+      .then((n) => { if (vivo) setNota(n); }).catch(() => {});
+    return () => { vivo = false; };
+  }, [target.dayIdx, target.slotIdx, target.machineId, viaAdmin]);
   const [esito, setEsito] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   async function salvaNota() {
     setBusy(true); setEsito(null);
     try {
-      const viaAdmin = target.currentRoom === api.DIREZIONE || (isAdmin && !currentRoom());
       await api.setBookingNote(target.dayIdx, target.slotIdx, target.machineId, nota, viaAdmin);
       setEsito(t.noteSaved);
     } catch (e: any) { setEsito(e?.message || String(e)); }
