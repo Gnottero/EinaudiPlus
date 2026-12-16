@@ -835,6 +835,8 @@
 .segmenti > button[aria-pressed="true"] { background: var(--card); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, .15), 0 0 0 .5px rgba(0, 0, 0, .06); }
 /* Sul tema scuro --card e --secondary quasi coincidono: la voce scelta spariva. */
 .dark .segmenti > button[aria-pressed="true"] { background: #3a3a46; }
+/* Giornaliero/Settimana: la voce attiva in accento. Due classi per battere anche la regola del tema scuro. */
+.segmenti.segmenti--accent > button[aria-pressed="true"] { background: var(--primary); color: var(--primary-foreground); }
 
 /* Riepilogo numerico in cima alle schede */
 .riepilogo { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 20px; }

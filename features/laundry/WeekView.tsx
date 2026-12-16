@@ -11,7 +11,7 @@ import { Toast } from "../../panels/Toast";
 import { TIME_SLOTS, TODAY_DOW, CUR_SLOT, PREV_SLOT, DAYS_DATE, isPastBooking, machinesFor, ORDINE_GIORNI, RANGO_GIORNI, ANTEPRIMA_LUNEDI, type WeekData, type StatusData } from "../../modello";
 import { T, type Lang } from "../../i18n";
 import { pianoDi, colorePiano, numeroCamera } from "../../piani";
-import { RED, RED_FG, ORANGE, type Theme } from "../../tema";
+import { RED, RED_FG, ORANGE, ORANGE_T, type Theme } from "../../tema";
 
 // ─── Week Overview ─────────────────────────────────────────────────────────────
 
@@ -128,9 +128,10 @@ export const WeekOverview = memo(function WeekOverview({ lang, week, status, roo
       <div className="flex-1 overflow-auto">
         <div style={{ width: "100%" }}>
 
-          <div className="flex" style={{ position:"sticky", top:0, zIndex:3, background:hdr, borderBottom:`1px solid ${div}` }}>
-            <div style={{ width:TIME_W, flexShrink:0, position:"sticky", left:0, zIndex:4, background:hdr }}
-              className="flex items-end justify-center pb-2">
+          {/* Stesso aspetto della striscia dei giorni del Giornaliero (Giorni.tsx),
+              ma non si sceglie niente: sono le intestazioni delle colonne. */}
+          <div className="flex py-2" style={{ position:"sticky", top:0, zIndex:3, background:"var(--background)", borderBottom:`1px solid ${div}` }}>
+            <div style={{ width:TIME_W, flexShrink:0 }} className="flex items-end justify-center pb-2">
               <span className={`${fsDay} font-mono uppercase`} style={{ color:sub }}>{t.now}</span>
             </div>
             {ORDINE_GIORNI.map((giorno) => {
@@ -138,21 +139,16 @@ export const WeekOverview = memo(function WeekOverview({ lang, week, status, roo
               const isPast  = RANGO_GIORNI[giorno]<RANGO_GIORNI[TODAY_DOW];
               // Il lunedì spostato in fondo durante l'anteprima è l'unico
               // giorno la cui data non segue in ordine quella prima: lo dice
-              // anche a parole, non solo con la posizione, perché una griglia
-              // che scorre in orizzontale sul telefono può nascondere che
-              // l'ultima colonna non è "domenica + 1".
+              // anche a parole, non solo con la posizione.
               const prossima = giorno===0 && ANTEPRIMA_LUNEDI;
               return (
-                <div key={giorno} className="flex flex-col items-center py-2 gap-0.5" style={dayCol}>
-                  <span className={`${fsDay} font-mono uppercase`} style={{ color:prossima?ORANGE:isToday?RED:isPast?`color-mix(in srgb, var(--muted-foreground) 40%, transparent)`:sub }}>{t.days[giorno]}</span>
-                  <div className={`${isDesktop ? "w-8 h-8" : "w-7 h-7"} rounded-full flex items-center justify-center`} style={{ background:isToday?RED:"transparent" }}>
-                    <span className="text-sm font-bold" style={{ color:prossima?ORANGE:isToday?RED_FG:isPast?`color-mix(in srgb, var(--muted-foreground) 40%, transparent)`:sub }}>{DAYS_DATE[giorno]}</span>
+                <div key={giorno} className="px-0.5" style={dayCol}>
+                  <div className="h-full flex flex-col items-center justify-start min-h-[56px] py-2 rounded-2xl"
+                    style={{ background:isToday?RED:"transparent", color:isToday?RED_FG:prossima?ORANGE_T:fg, opacity:!isToday && isPast?0.4:1 }}>
+                    <span className="text-[11px] font-medium leading-none mb-1" style={{ color:isToday||prossima?"inherit":sub }}>{t.days[giorno]}</span>
+                    <span className="text-lg font-bold leading-none tabular-nums">{DAYS_DATE[giorno]}</span>
+                    {prossima && <span className="text-[8px] font-bold uppercase leading-none mt-1 text-center">{t.prossimaSettimana}</span>}
                   </div>
-                  {prossima && (
-                    <span className={`${isDesktop ? "text-[9px]" : "text-[7px]"} font-bold uppercase tracking-wide text-center leading-none`} style={{ color:ORANGE }}>
-                      {t.prossimaSettimana}
-                    </span>
-                  )}
                 </div>
               );
             })}

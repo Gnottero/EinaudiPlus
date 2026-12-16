@@ -28,7 +28,7 @@ export function IntestazioneVista({ lang, screen, onScreen, titolo, azione }: {
       </div>
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-base font-bold" style={{ color:"var(--foreground)" }}>{titolo}</h2>
-        <div className="segmenti shrink-0">
+        <div className="segmenti segmenti--accent shrink-0">
           {([[1, t.daily], [2, t.weekly]] as [1 | 2, string][]).map(([i, label]) => (
             <button key={i} onClick={()=>onScreen(i)} aria-pressed={screen===i}>{label}</button>
           ))}
