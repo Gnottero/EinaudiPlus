@@ -19,6 +19,7 @@ import {
   RED, RED_FG, GREEN, ORANGE,
   GREEN_T, YELLOW_T, OOS_T, ORANGE_T, type Theme,
 } from "../../tema";
+import { numeroCamera } from "../../piani";
 
 // ─── Dashboard ─────────────────────────────────────────────────────────────────
 
@@ -478,8 +479,8 @@ function TesseraMacchina({ machine, lang }: { machine: Machine; lang: Lang }) {
   // Stessa logica di prima: fuori servizio e occupata sono due fatti
   // indipendenti, e si dicono entrambi.
   const statusText = isOOO
-    ? (machine.room ? machine.room : t.oos)
-    : isFree ? t.free : machine.room;
+    ? (machine.room ? numeroCamera(machine.room) : t.oos)
+    : isFree ? t.free : numeroCamera(machine.room!);
   const statusColor = isFree ? GREEN_T : isOOO ? OOS_T : "var(--foreground)";
   // Lo stato si legge dal colore dell'icona stessa — non da un pallino a
   // parte accanto. Solo il guasto ha bisogno di dire di piu' di un colore:
@@ -489,8 +490,8 @@ function TesseraMacchina({ machine, lang }: { machine: Machine; lang: Lang }) {
   const Icona = machine.type === "washer" ? WashingMachine : Wind;
 
   const nome = machine.type === "washer" ? t.washerLabel : t.dryerLabel;
-  const etichetta = `${nome} ${machine.label} — ${statusText === machine.room ? `${t.room} ${machine.room}` : statusText}`
-    + (machine.prevRoom ? `. ${t.lgPrev}: ${machine.prevRoom}` : "");
+  const etichetta = `${nome} ${machine.label} — ${!isFree && machine.room ? `${t.room} ${numeroCamera(machine.room)}` : statusText}`
+    + (machine.prevRoom ? `. ${t.lgPrev}: ${numeroCamera(machine.prevRoom)}` : "");
 
   // Niente pallino per piano qui: nella Dashboard sono al massimo tre gruppi
   // per lavatrice/asciugatrice, ma sommando tutti e sei i colori possibili
@@ -516,7 +517,7 @@ function TesseraMacchina({ machine, lang }: { machine: Machine; lang: Lang }) {
         {machine.prevRoom && (
           <span className="flex items-center gap-0.5">
             <History size={11} className="shrink-0" style={{ color:ORANGE_T }}/>
-            <span className="text-xs font-mono font-bold" style={{ color:ORANGE_T }}>{machine.prevRoom}</span>
+            <span className="text-xs font-mono font-bold" style={{ color:ORANGE_T }}>{numeroCamera(machine.prevRoom)}</span>
           </span>
         )}
       </div>

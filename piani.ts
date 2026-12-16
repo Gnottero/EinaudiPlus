@@ -57,3 +57,6 @@ export function gruppiPresenti(rooms: (string | null | undefined)[], config: Sec
 
 export const nomePiano   = (g: Gruppo) => g.label;
 export const colorePiano = (g: Gruppo) => g.color;
+
+/** La camera senza la lettera della sezione ("V112" → "112"), solo per mostrarla in lavanderia. DIREZIONE resta com'e'. */
+export const numeroCamera = (room: string) => room.replace(/^[A-Z](?=\d)/, "");

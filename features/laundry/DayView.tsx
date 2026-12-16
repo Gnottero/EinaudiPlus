@@ -10,7 +10,7 @@ import { IntestazioneVista } from "./IntestazioneVista";
 import { Toast } from "../../panels/Toast";
 import { TIME_SLOTS, TODAY_DOW, CUR_SLOT, PREV_SLOT, DAYS_DATE, machinesFor, ORDINE_GIORNI, RANGO_GIORNI, ANTEPRIMA_LUNEDI, type WeekData, type StatusData, type Fav } from "../../modello";
 import { T, type Lang } from "../../i18n";
-import { pianoDi, colorePiano } from "../../piani";
+import { pianoDi, colorePiano, numeroCamera } from "../../piani";
 import { RED, RED_FG, ORANGE, ORANGE_T, OOS_C, OOS_T, GREEN, GREEN_T, type Theme } from "../../tema";
 
 // ─── Day Schedule ──────────────────────────────────────────────────────────────
@@ -130,7 +130,7 @@ export const DaySchedule = memo(function DaySchedule({ lang, week, status, roomN
                         onClick={() => room
                           ? setModTarget({ dayIdx:selDay, slotIdx:si, machineId:mid, currentRoom:room })
                           : setTarget({ slotIdx:si, machineId:mid })}
-                        aria-label={`${slot.start}, ${nome}: ${room ? (isMe ? `${t.tu}, ${room}` : room) : rotta ? t.guastaBreve : spento ? "–" : t.free}`}
+                        aria-label={`${slot.start}, ${nome}: ${room ? (isMe ? `${t.tu}, ${numeroCamera(room)}` : numeroCamera(room)) : rotta ? t.guastaBreve : spento ? "–" : t.free}`}
                         className="min-w-0 min-h-[56px] rounded-xl flex flex-col items-center justify-center gap-0.5 px-1 border-2 transition-all active:scale-95"
                         style={
                           isMe ? { background:RED, borderColor:RED, color:RED_FG }
@@ -145,7 +145,7 @@ export const DaySchedule = memo(function DaySchedule({ lang, week, status, roomN
                         }>
                         <span className="text-[11px] font-medium leading-none opacity-80">{t.lavBreve} {mid[2]}</span>
                         <span className="text-sm font-bold leading-tight truncate max-w-full flex items-center gap-1">
-                          {room ? (isMe ? t.tu : room)
+                          {room ? (isMe ? t.tu : numeroCamera(room))
                             : rotta ? <><AlertTriangle size={13}/>{t.guastaBreve}</>
                             : spento ? "–"
                             : <><Plus size={14}/>{t.free}</>}

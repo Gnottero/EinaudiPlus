@@ -4,7 +4,7 @@ import { usePairs } from "../../hooks";
 import { WashingMachine } from "../../icons";
 import { TIME_SLOTS, DAYS_DATE, monShort, machinesFor, type WeekData } from "../../modello";
 import { T, type Lang } from "../../i18n";
-import { pianoDi, colorePiano } from "../../piani";
+import { pianoDi, colorePiano, numeroCamera } from "../../piani";
 import { RED, GREEN, GREEN_T, OOS_T } from "../../tema";
 
 // ─── Slot detail sheet (vista settimanale) ────────────────────────────────────
@@ -54,7 +54,7 @@ export function SlotDetailSheet({ target, bookings, lang, isPast, onBook, onModi
                     <p className="text-sm font-semibold" style={{ color:fg }}>{t.washer} {lbl}</p>
                     <p className="text-xs font-mono flex items-center gap-1" style={{ color:room?sub:GREEN_T }}>
                       {room && pianoDi(room) && <span className="size-1.5 rounded-full shrink-0" style={{ background:colorePiano(pianoDi(room)!) }}/>}
-                      {room ? `${t.room} ${room}` : t.free}
+                      {room ? `${t.room} ${numeroCamera(room)}` : t.free}
                     </p>
                   </div>
                   {!room && !isPast && (

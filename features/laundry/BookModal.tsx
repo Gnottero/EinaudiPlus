@@ -9,6 +9,7 @@ import { TIME_SLOTS, TODAY_DOW, DAYS_DATE, monShort, nextRef, machinesFor, compl
 import { parseRoom } from "../../sectionsApi";
 import { T, type Lang } from "../../i18n";
 import { RED, RED_FG, GREEN_T, OOS_C, OOS_T } from "../../tema";
+import { numeroCamera } from "../../piani";
 
 // ─── BookModal (nuova prenotazione / modifica) ────────────────────────────────
 
@@ -55,7 +56,7 @@ export function BookModal({ target, bookings, status = {}, myRoom, lang, isAdmin
   const chip = "var(--secondary)";
   const machLabel = selMachine?.split("-")[1] ?? "";
   // Chi risulta intestatario del turno: una camera, o la Direzione.
-  const intestatario = room === api.DIREZIONE ? t.direzioneNome : `${t.room} ${room}`;
+  const intestatario = room === api.DIREZIONE ? t.direzioneNome : `${t.room} ${numeroCamera(room)}`;
 
   // Il turno di asciugatrice che viene insieme alla lavatrice. Passa da
   // nextRef e non da `slotIdx + 1` perché l'ultimo turno del giorno consegna

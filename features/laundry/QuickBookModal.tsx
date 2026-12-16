@@ -7,6 +7,7 @@ import { TIME_SLOTS, machinesFor, bookingAt, type WeekData, type StatusData } fr
 import { T, errMsg, type Lang } from "../../i18n";
 import { RED, RED_FG, GREEN, YELLOW, OOS_C, OOS_T, GREEN_T } from "../../tema";
 import * as api from "../../api";
+import { numeroCamera } from "../../piani";
 
 // ─── Modale scelta lavatrice (da un turno preferito) ────────────────────────────
 export function QuickBookModal({ lang, day, slot, week, status, roomNumber, isAdmin = false, onBook, onClose }: {
@@ -62,7 +63,7 @@ export function QuickBookModal({ lang, day, slot, week, status, roomNumber, isAd
         <div className="rounded-2xl overflow-hidden border mb-3" style={{ background:surf, borderColor:div }}>
           {washers.map((w, i) => {
             const dot = w.oos ? OOS_C : w.free ? GREEN : YELLOW;
-            const statusText = w.oos ? t.oos : w.free ? t.free : `${t.room} ${w.room}`;
+            const statusText = w.oos ? t.oos : w.free ? t.free : `${t.room} ${numeroCamera(w.room!)}`;
             return (
               <div key={w.L} className="flex items-center gap-3 px-4 py-3"
                 style={{ borderBottom: i < washers.length - 1 ? `1px solid ${div}` : "none" }}>

@@ -2,6 +2,7 @@ import { X } from "lucide-react";
 import { PiedeStampa } from "../resident-shared/PiedeStampa";
 import { TIME_SLOTS, DAYS_DATE, monShort, type WeekData } from "../../modello";
 import { T, type Lang } from "../../i18n";
+import { numeroCamera } from "../../piani";
 
 // ─── Foglio settimanale da stampare o esportare ────────────────────────────────
 //
@@ -58,7 +59,7 @@ export function FoglioSettimana({ lang, week, onClose }: {
         TIME_SLOTS[r.slot].start,
         TIME_SLOTS[r.slot].end,
         r.mid[2],
-        r.room,
+        numeroCamera(r.room),
       ].map(esc).join(";")),
     ].join("\r\n");
     const blob = new Blob(["﻿" + testo], { type: "text/csv;charset=utf-8" });
@@ -118,7 +119,7 @@ export function FoglioSettimana({ lang, week, onClose }: {
                       {t.days.map((_, dayIdx) => (
                         <td key={dayIdx}>
                           {celle(dayIdx, si).map(([mid, room]) => (
-                            <span key={mid} className="turno">{mid[2]} {String(room)}</span>
+                            <span key={mid} className="turno">{mid[2]} {numeroCamera(String(room))}</span>
                           ))}
                         </td>
                       ))}

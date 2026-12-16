@@ -348,4 +348,12 @@ do $$ begin
   if (get_booking_note(4, 2, 'W-A', null, laundry_for_room('V30'), true))->>'note' is distinct from 'ciao' then raise exception 'FAIL lettura admin'; end if;
   raise notice 'ok  %', 'get_booking_note: propria si, altrui no, admin si';
 end $$;
+
+-- 069: la nota la cambia solo l'intestatario
+do $$ begin
+  if (set_booking_note(4, 2, 'W-A', 'altrui', 'V31'))->>'ok' is distinct from 'false' then raise exception 'FAIL nota altrui'; end if;
+  if (set_booking_note(4, 2, 'W-A', 'mia', 'V30'))->>'ok' is distinct from 'true' then raise exception 'FAIL nota propria'; end if;
+  if (get_booking_note(4, 2, 'W-A', 'V30'))->>'note' is distinct from 'mia' then raise exception 'FAIL nota non salvata'; end if;
+  raise notice 'ok  %', 'set_booking_note: propria si, altrui no';
+end $$;
 select _ok('anon non esegue get_booking_note', not has_function_privilege('anon', 'get_booking_note(integer,integer,text,text,smallint,boolean)', 'execute'));
