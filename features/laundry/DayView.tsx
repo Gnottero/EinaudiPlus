@@ -11,7 +11,7 @@ import { Toast } from "../../panels/Toast";
 import { TIME_SLOTS, TODAY_DOW, CUR_SLOT, PREV_SLOT, DAYS_DATE, machinesFor, ORDINE_GIORNI, RANGO_GIORNI, ANTEPRIMA_LUNEDI, type WeekData, type StatusData, type Fav } from "../../modello";
 import { T, type Lang } from "../../i18n";
 import { pianoDi, colorePiano, numeroCamera } from "../../piani";
-import { RED, RED_FG, ORANGE, ORANGE_T, OOS_C, OOS_T, GREEN, GREEN_T, type Theme } from "../../tema";
+import { RED, RED_FG, ORANGE, ORANGE_T, OOS_C, OOS_T, GREEN, type Theme } from "../../tema";
 
 // ─── Day Schedule ──────────────────────────────────────────────────────────────
 
@@ -141,7 +141,8 @@ export const DaySchedule = memo(function DaySchedule({ lang, week, status, roomN
                             }
                           : rotta ? { background:`color-mix(in srgb, ${OOS_C} 8%, transparent)`, borderColor:OOS_C, color:OOS_T }
                           : spento ? { background:"transparent", borderColor:div, color:sub, cursor:"default" }
-                          : { background:`color-mix(in srgb, ${GREEN} 12%, transparent)`, borderColor:`color-mix(in srgb, ${GREEN} 55%, transparent)`, color:GREEN_T }
+                          : // Bianco in ogni tema, cosi' non si confonde col verde di un piano; testo verde scuro fisso.
+                            { background:"#fff", borderColor:GREEN, color:"#14672f" }
                         }>
                         <span className="text-[11px] font-medium leading-none opacity-80">{t.lavBreve} {mid[2]}</span>
                         <span className="text-sm font-bold leading-tight truncate max-w-full flex items-center gap-1">
