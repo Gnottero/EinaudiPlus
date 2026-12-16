@@ -10,7 +10,7 @@ import AccessibilityPanel from "./features/accessibility/AccessibilityPanel";
 import { loadPrefs, savePrefs, applyToDOM, type AccessibilityPrefs } from "./statusConfig";
 import type { Role as AdminRole } from "./AdminPanel";
 import { useMediaQuery, PairsContext, SectionContext } from "./hooks";
-import { loadSectionConfig, resolveRoom, featureOn, type Section, type SectionConfig } from "./sectionsApi";
+import { loadSectionConfig, resolveRoom, featureOn, directionSection, type Section, type SectionConfig } from "./sectionsApi";
 import { Dashboard, DaySchedule, WeekOverview, SegnalaGuastoSheet } from "./features/laundry";
 import { FeedbackModal } from "./features/feedback/FeedbackModal";
 
@@ -238,6 +238,10 @@ export default function App() {
   // provando a fare qualcosa che il server rifiuta. Vedi il gate più sotto.
   const [deveCambiarePassword, setDeveCambiarePassword] = useState(false);
   const isAdmin = adminRole !== null;
+  // Intestazione di sidebar e menu: il nome della sezione solo per chi e' entrato
+  // (camera o Direzione); da ospite o alla schermata di accesso, il nome dell'app.
+  const sezioneTitolo = roomNumber === api.DIREZIONE ? (adminRole ? directionSection() : null) : roomNumber ? sezione : null;
+  const titolo = sezioneTitolo ? `Sez. ${sezioneTitolo.name}` : "Einaudi Plus";
 
   // Un solo punto in cui la sessione amministrativa cambia, da qualunque parte
   // arrivi (login, uscita, scadenza rilevata da una sezione o dal controllo
@@ -624,7 +628,7 @@ export default function App() {
           facility={facility} onFacility={setFacility}
           adminRole={adminRole}
           onChangeRoom={changeRoom}
-          grigliataAttiva={grigliataAttiva} section={sezione}
+          grigliataAttiva={grigliataAttiva} section={sezione} titolo={titolo}
         />
         <main className="flex-1 h-dvh min-h-0 flex flex-col overflow-y-auto overscroll-contain">
           {/* Era max-w-6xl (1152px): su uno schermo grande restavano centinaia
@@ -726,7 +730,7 @@ export default function App() {
 
         <MenuStrutture aperto={menuAperto} onClose={() => setMenuAperto(false)}
           facility={facility} onChange={setFacility} lang={lang} adminRole={adminRole} roomNumber={roomNumber}
-          grigliataAttiva={grigliataAttiva} section={sezione}/>
+          grigliataAttiva={grigliataAttiva} section={sezione} titolo={titolo}/>
 
         <div className="flex-1 overflow-y-auto overscroll-contain min-h-0 flex flex-col mt-2">
           {bodyContent}

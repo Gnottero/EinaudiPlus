@@ -9,13 +9,13 @@ import { type Facility, roomLabel, facilitiesFor, utilityPagesFor, adminSections
 
 // ─── Sidebar desktop ──────────────────────────────────────────────────────────
 
-export function DesktopSidebar({ lang, roomNumber, showNav, facility, onFacility, adminRole, onChangeRoom, grigliataAttiva, section }: {
+export function DesktopSidebar({ lang, roomNumber, showNav, facility, onFacility, adminRole, onChangeRoom, grigliataAttiva, section, titolo }: {
   lang: Lang;
   roomNumber: string | null; showNav: boolean;
   facility: Facility; onFacility: (f: Facility) => void;
   adminRole: AdminRole | null;
   onChangeRoom: () => void;
-  grigliataAttiva: boolean; section: Section | null;
+  grigliataAttiva: boolean; section: Section | null; titolo: string;
 }) {
   const t   = T[lang];
   const fg  = "var(--foreground)";
@@ -28,7 +28,7 @@ export function DesktopSidebar({ lang, roomNumber, showNav, facility, onFacility
         <div className="p-2 rounded-xl" style={{ background:"color-mix(in srgb, var(--primary) 15%, transparent)" }}>
           <WashingMachine size={20} style={{ color:RED }}/>
         </div>
-        <span className="text-lg font-bold" style={{ color:fg }}>Sez. Valentino</span>
+        <span className="text-lg font-bold" style={{ color:fg }}>{titolo}</span>
       </div>
 
       {/* Navigazione */}

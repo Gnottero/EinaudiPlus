@@ -56,11 +56,15 @@ export const setAccountSection = (id: number | null): void => { accountSection =
  * Vuoto se non e' la Direzione. shortcut: il superadmin che non ha ancora
  * scelto una sezione ottiene la prima attiva; upgrade se serve un selettore anche fuori dal pannello.
  */
-export function directionSectionParam(): string {
-  if (currentRoom() !== "DIREZIONE") return "";
+export function directionSection(): Section | undefined {
   const sections = cache?.sections ?? [];
   const id = getAdminSection() ?? accountSection;
-  const sec = sections.find((x) => x.id === id) ?? sections.find((x) => x.active);
+  return sections.find((x) => x.id === id) ?? sections.find((x) => x.active);
+}
+
+export function directionSectionParam(): string {
+  if (currentRoom() !== "DIREZIONE") return "";
+  const sec = directionSection();
   return sec ? `&section=${encodeURIComponent(sec.code)}` : "";
 }
 

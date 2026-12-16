@@ -19,11 +19,11 @@ import { type Facility, facilitiesFor, utilityPagesFor, adminSectionsFor } from 
 // regole su chi vede cosa. Manca solo l'annidamento delle schede della
 // lavanderia: quelle non ci sono piu' da nessuna parte, si arriva al
 // giornaliero e alla settimana dai due pulsanti della dashboard.
-export function MenuStrutture({ aperto, onClose, facility, onChange, lang, adminRole, roomNumber, grigliataAttiva, section }: {
+export function MenuStrutture({ aperto, onClose, facility, onChange, lang, adminRole, roomNumber, grigliataAttiva, section, titolo }: {
   aperto: boolean; onClose: ()=>void;
   facility: Facility; onChange: (f: Facility)=>void;
   lang: Lang; adminRole: AdminRole | null; roomNumber: string | null;
-  grigliataAttiva: boolean; section: Section | null;
+  grigliataAttiva: boolean; section: Section | null; titolo: string;
 }) {
   const sub      = "var(--gray-accessible-text)";
   const div      = "var(--border)";
@@ -58,7 +58,7 @@ export function MenuStrutture({ aperto, onClose, facility, onChange, lang, admin
         style={{ background:"var(--background)", borderColor:div }}
         aria-label={T[lang].navStrutture}>
         <div className="flex items-center justify-between px-4 pt-4 pb-2.5 shrink-0" style={{ borderBottom:`1px solid ${div}` }}>
-          <span className="text-base font-bold" style={{ color:"var(--foreground)" }}>Sez. Valentino</span>
+          <span className="text-base font-bold" style={{ color:"var(--foreground)" }}>{titolo}</span>
           <button onClick={onClose} aria-label={T[lang].cancel}
             className="p-1.5 rounded-lg" style={{ color:sub }}>
             <X size={18}/>
