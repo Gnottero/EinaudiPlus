@@ -25,7 +25,8 @@ export const actions = {
   // di quale lavanderia si parla (ricadrebbe sul Valentino): il client manda
   // `laundry_id`, e qui si passa una camera qualsiasi di quella lavanderia.
   async clearDirezione({ body, A, plan, config }) {
-    const room = String(body.room ?? "") === "DIREZIONE"
+    // Anche un superadmin senza camera propria (room vuota) passa di qui.
+    const room = ["", "DIREZIONE"].includes(String(body.room ?? "").trim())
       ? sampleRoomForLaundry(config, plan.laundryId, A)
       : body.room;
     return await adminClearAsDirezione({ room, day: body.day, slot: body.slot, machine: body.machine });

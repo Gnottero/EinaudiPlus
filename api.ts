@@ -315,7 +315,7 @@ export async function bookAsDirezione(day: number, slot: number, machine: string
  * porta bussare.
  */
 export async function clearAsDirezione(day: number, slot: number, machine: string) {
-  return adminAction("clearDirezione", { room: currentRoom(), day, slot, machine });
+  return adminAction("clearDirezione", { room: currentRoom(), laundry_id: laundryIdFor(currentRoom()), day, slot, machine });
 }
 
 // ─── Grigliata ───────────────────────────────────────────────────────────────

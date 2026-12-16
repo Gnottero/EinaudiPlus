@@ -419,7 +419,9 @@ export default function App() {
     // comportamento nel frattempo.
     const diChiE = week[day]?.[slot]?.[machine];
     try {
-      const s = isAdmin && diChiE === api.DIREZIONE
+      // Un admin passa sempre dal percorso amministrativo: il pubblico vuole
+      // una camera valida, che un superadmin senza camera non ha.
+      const s = isAdmin && (diChiE === api.DIREZIONE || !roomNumber)
         ? await api.clearAsDirezione(day, slot, machine)
         : await api.clearBooking(day, slot, machine);
       setWeek(s.week); setStatus(s.status);
@@ -427,7 +429,7 @@ export default function App() {
       if (e?.message === "SESSIONE_SCADUTA") { handleAdminSession(null); return; }
       throw e;
     }
-  }, [isAdmin, week, handleAdminSession]);
+  }, [isAdmin, roomNumber, week, handleAdminSession]);
   // Il residente segnala il guasto, non cambia lo stato: la segnalazione finisce
   // fra i feedback e un amministratore decide. Lo stato mostrato non cambia
   // subito, ed e' corretto cosi' — cambiera' quando l'admin l'avra' verificato.
