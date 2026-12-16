@@ -12,12 +12,13 @@ import * as api from "../../api";
 export function QuickBookModal({ lang, day, slot, week, status, roomNumber, isAdmin = false, onBook, onClose }: {
   lang: Lang; day: number; slot: number; week: WeekData; status: StatusData; roomNumber: string | null;
   isAdmin?: boolean;
-  onBook: (day:number, slot:number, mid:string, perDirezione?: boolean)=>Promise<void>; onClose: ()=>void;
+  onBook: (day:number, slot:number, mid:string, perDirezione?: boolean, note?: string)=>Promise<void>; onClose: ()=>void;
 }) {
   // Chi amministra e usa la sua camera può prenotare anche per la Direzione
   // (stessa scelta di BookModal). Il server rifiuta comunque senza sessione.
   const puoDirezione = isAdmin && !!roomNumber && roomNumber !== api.DIREZIONE;
   const [perDirezione, setPerDirezione] = useState(false);
+  const [note, setNote] = useState("");
   const t = T[lang];
   const pairs = usePairs();
   const fg="var(--foreground)", sub="var(--gray-accessible-text)", div="var(--border)", surf="var(--card)";
@@ -39,7 +40,7 @@ export function QuickBookModal({ lang, day, slot, week, status, roomNumber, isAd
   async function book(wid: string) {
     if (busy) return;
     setBusy(wid); setErr(null);
-    try { await onBook(day, slot, wid, puoDirezione && perDirezione); onClose(); }
+    try { await onBook(day, slot, wid, puoDirezione && perDirezione, note); onClose(); }
     catch (e) { setErr(errMsg(e, lang)); setBusy(null); }
   }
 
@@ -51,6 +52,13 @@ export function QuickBookModal({ lang, day, slot, week, status, roomNumber, isAd
               <button key={String(v)} onClick={() => setPerDirezione(v)} aria-pressed={perDirezione === v}>{label}</button>
             ))}
           </div>
+        )}
+
+        {!(puoDirezione && perDirezione) && (
+          <input value={note} onChange={(e)=>setNote(e.target.value)} maxLength={140}
+            aria-label={t.noteLabel} placeholder={t.notePlaceholder}
+            className="w-full mb-3 rounded-2xl px-4 min-h-[44px] text-sm border"
+            style={{ background:"var(--card)", color:fg, borderColor:div }}/>
         )}
 
         <div className="rounded-2xl overflow-hidden border mb-3" style={{ background:surf, borderColor:div }}>

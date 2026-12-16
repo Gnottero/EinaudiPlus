@@ -17,7 +17,7 @@ export interface BookTarget { dayIdx?: number; slotIdx: number; machineId: strin
 export function BookModal({ target, bookings, status = {}, myRoom, lang, isAdmin = false, onConfirm, onClose }: {
   target: BookTarget; bookings: WeekData; status?: StatusData; isDark: boolean;
   myRoom?: string; lang: Lang; isAdmin?: boolean;
-  onConfirm: (room: string) => void; onClose: () => void;
+  onConfirm: (room: string, note?: string) => void; onClose: () => void;
 }) {
   const t = T[lang];
   const pairs = usePairs();
@@ -32,6 +32,7 @@ export function BookModal({ target, bookings, status = {}, myRoom, lang, isAdmin
     target.machineId === "?" ? "pick"
     : daModifica || !myRoom   ? "input"
     : "confirm";
+  const [note, setNote] = useState("");
   const [step, setStep] = useState<"pick"|"input"|"confirm">(firstStep);
   // Chi corregge una camera della propria sezione vede solo le cifre: la
   // lettera di sezione si rimette da sola (vedi completeRoom).
@@ -114,7 +115,7 @@ export function BookModal({ target, bookings, status = {}, myRoom, lang, isAdmin
 
   // Nel passo "conferma" invece Invio ha un bersaglio solo, ed e' quello che
   // l'utente sta guardando: il pulsante rosso.
-  useInvio(step === "confirm", useCallback(() => onConfirm(room), [onConfirm, room]));
+  useInvio(step === "confirm", useCallback(() => onConfirm(room, note), [onConfirm, room, note]));
 
   function altraCamera() { setRoom(""); setStep("input"); }
   function indietro() {
@@ -129,7 +130,7 @@ export function BookModal({ target, bookings, status = {}, myRoom, lang, isAdmin
       sopra={`${t.days[dayIdx]} ${DAYS_DATE[dayIdx]} ${monShort(dayIdx, t.mesiBrevi)}${selMachine ? ` · ${t.washer} ${machLabel}` : ""}`}
       piede={step === "confirm" ? (
         <div className="flex flex-col gap-2">
-          <button onClick={()=>onConfirm(room)} className="w-full min-h-[52px] rounded-2xl text-base font-bold" style={{ background:RED, color:RED_FG }}>{t.confirm}</button>
+          <button onClick={()=>onConfirm(room, note)} className="w-full min-h-[52px] rounded-2xl text-base font-bold" style={{ background:RED, color:RED_FG }}>{t.confirm}</button>
           {perMe || perDirezione
             ? <button onClick={altraCamera} className="w-full min-h-[44px] rounded-2xl text-sm font-semibold" style={{ background:chip, color:fg }}>{t.forOther}</button>
             : <button onClick={()=>setStep("input")} className="w-full min-h-[44px] rounded-2xl text-sm font-semibold" style={{ background:chip, color:fg }}>{t.backModify}</button>}
@@ -240,6 +241,12 @@ export function BookModal({ target, bookings, status = {}, myRoom, lang, isAdmin
               </div>
             ) : (
               <p className="text-base font-semibold mb-4" style={{ color:fg }}>{intestatario}</p>
+            )}
+            {!perDirezione && (
+              <input value={note} onChange={(e)=>setNote(e.target.value)} maxLength={140}
+                aria-label={t.noteLabel} placeholder={t.notePlaceholder}
+                className="w-full mb-4 rounded-2xl px-4 min-h-[44px] text-sm border"
+                style={{ background:chip, color:fg, borderColor:"var(--border)" }}/>
             )}
             <div className="rounded-2xl overflow-hidden border" style={{ borderColor: "var(--border)" }}>
               <div className="p-4 flex items-center gap-3" style={{ background: "color-mix(in srgb, var(--primary) 12%, transparent)" }}>

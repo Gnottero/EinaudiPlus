@@ -62,6 +62,8 @@ const de: Testi = {
   prossimaSettimana: "Nächste Woche",
   confirm:  "Bestätigen", cancel: "Abbrechen", modify: "Zimmer ändern", delete: "Buchung löschen",
   forMe:    (r: string) => `Für mich — Zimmer ${r}`,
+  noteLabel: "Notiz für die Erinnerung (optional)",
+  notePlaceholder: "z. B. Fleckenentferner nicht vergessen",
   forOther: "Für jemand anderen",
   forDirezione: "Für die Verwaltung",
   chooseFree: "Wähle eine freie Waschmaschine",

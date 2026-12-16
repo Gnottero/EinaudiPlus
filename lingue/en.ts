@@ -62,6 +62,8 @@ const en: Testi = {
   prossimaSettimana: "Next week",
   confirm:  "Confirm", cancel:  "Cancel", modify: "Edit room", delete: "Delete booking",
   forMe:    (r: string) => `For me — Room ${r}`,
+  noteLabel: "Reminder note (optional)",
+  notePlaceholder: "E.g. add stain remover",
   forOther: "For someone else",
   forDirezione: "For the front desk",
   chooseFree: "Choose a free washer",

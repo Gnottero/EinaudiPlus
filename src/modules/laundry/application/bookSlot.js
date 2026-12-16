@@ -5,7 +5,7 @@ import { parseIntInRange } from "../../../shared/validation/number.js";
 import { parseRoomNumber } from "../../../shared/validation/room.js";
 import { DAY_MIN, DAY_MAX, SLOT_MIN, SLOT_MAX } from "../domain/slots.js";
 
-export async function bookSlot({ room, day, slot, machine, actorRoom }, { laundryRepository }) {
+export async function bookSlot({ room, day, slot, machine, actorRoom, note }, { laundryRepository }) {
   const d = parseIntInRange(day, DAY_MIN, DAY_MAX);
   const s = parseIntInRange(slot, SLOT_MIN, SLOT_MAX);
   if (d === null || s === null) throw new ValidationError("giorno o turno non valido");
@@ -23,5 +23,7 @@ export async function bookSlot({ room, day, slot, machine, actorRoom }, { laundr
     // continuare a funzionare (il controllo si disattiva per loro, non si
     // rompe).
     actorRoom: parseRoomNumber(actorRoom),
+    // Nota facoltativa per il promemoria; la SQL la pulisce e la tronca a 140.
+    note: note == null ? null : String(note).slice(0, 140),
   });
 }

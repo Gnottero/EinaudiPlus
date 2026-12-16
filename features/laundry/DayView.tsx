@@ -18,7 +18,7 @@ import { RED, RED_FG, ORANGE, ORANGE_T, OOS_C, OOS_T, GREEN, GREEN_T, type Theme
 export const DaySchedule = memo(function DaySchedule({ lang, week, status, roomNumber: sessionRoom, favs, onToggleFav, onBook, onClear, isAdmin, onScreen }: {
   theme: Theme; lang: Lang; week: WeekData; status: StatusData; roomNumber: string;
   favs: Fav[]; onToggleFav: (day:number, slot:number)=>void;
-  onBook: (day:number, slot:number, machine:string, room:string)=>Promise<void>;
+  onBook: (day:number, slot:number, machine:string, room:string, note?:string)=>Promise<void>;
   onClear: (day:number, slot:number, machine:string)=>Promise<void>;
   isAdmin: boolean;
   onScreen: (i: number) => void;
@@ -41,11 +41,11 @@ export const DaySchedule = memo(function DaySchedule({ lang, week, status, roomN
 
   const washIds = machinesFor(pairs).washers;
 
-  function confirmBooking(room: string) {
+  function confirmBooking(room: string, note?: string) {
     if (!target) return;
     const ti = target;
     setTarget(null);
-    return bookSlot(selDay, ti.slotIdx, ti.machineId, room);
+    return bookSlot(selDay, ti.slotIdx, ti.machineId, room, note);
   }
 
   function deleteBooking() {

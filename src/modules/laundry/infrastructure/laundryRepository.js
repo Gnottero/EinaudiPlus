@@ -12,9 +12,9 @@ export const laundryRepository = {
     return rpc("laundry_snapshot", { p_room: room || null });
   },
 
-  async book({ room, day, slot, machine, actorRoom }) {
+  async book({ room, day, slot, machine, actorRoom, note }) {
     return rpc("book_laundry", {
-      p_room: room, p_day: day, p_slot: slot, p_machine: machine, p_actor_room: actorRoom,
+      p_room: room, p_day: day, p_slot: slot, p_machine: machine, p_actor_room: actorRoom, p_note: note,
     });
   },
 

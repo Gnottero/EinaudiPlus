@@ -89,7 +89,7 @@ export default wrapHandler("laundry", async (req, res) => {
   switch (action) {
     case "book":
       return json(res, 200, await bookSlot({
-        room, day: body.day, slot: body.slot, machine: body.machine, actorRoom: body.actor_room,
+        room, day: body.day, slot: body.slot, machine: body.machine, actorRoom: body.actor_room, note: body.note,
       }));
 
     case "clear":
