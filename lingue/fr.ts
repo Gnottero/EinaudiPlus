@@ -98,6 +98,8 @@ const fr: Testi = {
   navMacchine: "Machines", navSegnalazioni: "Signalements",
   navRicorrenti: "Récurrents", navNotifiche: "Notifications", navManutenzione: "Maintenance", navTema: "Thème", navSezioni: "Sections",
   navCambioBiancheria: "Changement de linge",
+  navTrofei: "Trophées",
+  navArcade: "Arcade",
   navGrigliata: "Événements",
   navGrigliataAdmin: "Événements",
   amministrazione: "Administration",

@@ -3,7 +3,7 @@
 // utilità. Solo dati e predicati puri; le schermate che li usano stanno accanto.
 
 import * as api from "../api";
-import { Film, Music, Presentation, Bike, Flame, Wrench, Bed, MessageSquare, UserCog, Repeat, Bell, Eraser, Sparkles, Layers } from "lucide-react";
+import { Film, Music, Presentation, Bike, Flame, Wrench, Bed, MessageSquare, UserCog, Repeat, Bell, Eraser, Sparkles, Layers, Trophy, Gamepad2 } from "lucide-react";
 import { WashingMachine } from "../icons";
 import { featureOn, type FeatureKey, type Section } from "../sectionsApi";
 import type { Role as AdminRole, Tab as AdminTab } from "../AdminPanel";
@@ -20,7 +20,7 @@ import type { Role as AdminRole, Tab as AdminTab } from "../AdminPanel";
 // `isAdminFacility` scambierebbe l'una per l'altra. Stessa ragione per
 // "grigliata" (qui, il residente aderisce) e "grigliataAdmin" (li', il
 // delegato vede chi ha aderito).
-export type Facility = "laundry" | "cinema" | "music" | "conferenze" | "bike" | "grigliata" | "guasto" | "impostazioni" | "feedback" | AdminTab;
+export type Facility = "laundry" | "cinema" | "music" | "conferenze" | "bike" | "grigliata" | "trofei" | "arcade" | "guasto" | "impostazioni" | "feedback" | AdminTab;
 
 const ADMIN_TABS: AdminTab[] = ["macchine", "segnalazioni", "bici", "account", "ricorrenti", "notifiche", "manutenzione", "tema", "cambiobiancheria", "grigliataAdmin", "sezioni"];
 export const isAdminFacility = (f: Facility): f is AdminTab => (ADMIN_TABS as string[]).includes(f);
@@ -39,7 +39,7 @@ export const roomLabel = (room: string | null, t: { changeRoom: string; room: st
 // lingue un oggetto { it, en } scritto qui dentro non reggeva piu'.
 export const FACILITIES: {
   id: Facility; icon: any;
-  chiave: "navLavanderia" | "navCinema" | "navMusica" | "navConferenze" | "bici" | "navGrigliata";
+  chiave: "navLavanderia" | "navCinema" | "navMusica" | "navConferenze" | "bici" | "navGrigliata" | "navTrofei" | "navArcade";
 }[] = [
   { id: "laundry",    icon: WashingMachine, chiave: "navLavanderia" },
   { id: "cinema",     icon: Film,           chiave: "navCinema" },
@@ -56,6 +56,9 @@ export const FACILITIES: {
   // facilitiesFor): a differenza delle altre strutture, che esistono sempre,
   // questa e' un evento con un inizio e una fine.
   { id: "grigliata",  icon: Flame,          chiave: "navGrigliata" },
+  // Gli svaghi: non appartengono a nessuna sezione, non si spengono.
+  { id: "trofei",     icon: Trophy,         chiave: "navTrofei" },
+  { id: "arcade",     icon: Gamepad2,       chiave: "navArcade" },
 ];
 
 // La Direzione non e' una camera: non ha una bici da dichiarare ne' aderisce
@@ -77,7 +80,7 @@ const FUNZIONE_DI: Partial<Record<Facility, FeatureKey>> = {
 
 export const facilitiesFor = (roomNumber: string | null, grigliataAttiva: boolean, section: Section | null) =>
   FACILITIES.filter((f) =>
-    (f.id !== "bike" || roomNumber !== api.DIREZIONE) &&
+    ((f.id !== "bike" && f.id !== "trofei" && f.id !== "arcade") || roomNumber !== api.DIREZIONE) &&
     (f.id !== "grigliata" || (grigliataAttiva && roomNumber !== api.DIREZIONE)) &&
     featureOn(section, FUNZIONE_DI[f.id]!)
   );

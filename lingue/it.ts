@@ -114,6 +114,8 @@ const it = {
   navMacchine: "Macchine", navSegnalazioni: "Segnalazioni",
   navRicorrenti: "Ricorrenti", navNotifiche: "Notifiche", navManutenzione: "Manutenzione", navTema: "Tema", navSezioni: "Sezioni",
   navCambioBiancheria: "Cambio biancheria",
+  navTrofei: "Trofei",
+  navArcade: "Arcade",
   navGrigliata: "Eventi",
   navGrigliataAdmin: "Eventi",
   amministrazione: "Amministrazione",

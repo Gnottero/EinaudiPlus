@@ -843,3 +843,7 @@
 .riepilogo__voce { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
 .riepilogo__n { font-size: 26px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .riepilogo__l { font-size: 12px; color: var(--gray-accessible-text); margin-top: 2px; }
+
+/* La notifica dei trofei entra da destra. */
+@keyframes trofeo-in { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: none; } }
+.trofeo-popup { animation: trofeo-in .35s ease; }

@@ -157,7 +157,7 @@ ORDINE_GIORNI.forEach((giorno, pos) => { RANGO_GIORNI[giorno] = pos; });
 export { RANGO_GIORNI };
 
 const MONDAY = new Date(NOW.base.getFullYear(), NOW.base.getMonth(), NOW.base.getDate() - TODAY_DOW);
-const WEEK_DATES = Array.from({ length: 7 }, (_, i) => {
+export const WEEK_DATES = Array.from({ length: 7 }, (_, i) => {
   const d = new Date(MONDAY.getFullYear(), MONDAY.getMonth(), MONDAY.getDate() + i);
   // Il lunedì che si vede durante l'anteprima è già quello della settimana
   // dopo: la data mostrata deve dirlo, non restare quella del lunedì appena

@@ -13,11 +13,13 @@ import { useMediaQuery, PairsContext, SectionContext } from "./hooks";
 import { loadSectionConfig, resolveRoom, featureOn, directionSection, type Section, type SectionConfig } from "./sectionsApi";
 import { Dashboard, DaySchedule, WeekOverview, SegnalaGuastoSheet } from "./features/laundry";
 import { FeedbackModal } from "./features/feedback/FeedbackModal";
+import Trofei, { PopupTrofeo } from "./features/trofei/Trofei";
+import { registra } from "./features/trofei/trofei";
 
 // Le regole della lavanderia (turni, macchine, prenotazioni) e i testi stanno
 // in file loro: qui restano i componenti. Vedi modello.ts, i18n.ts, tema.ts.
 import {
-  favsKey, loadFavs,
+  favsKey, loadFavs, TIME_SLOTS, WEEK_DATES, isPastBooking,
   type WeekData, type StatusData, type Fav,
 } from "./modello";
 import { T, linguaIniziale, salvaLingua, type Lang } from "./i18n";
@@ -40,6 +42,14 @@ import {
 const AdminScreens   = lazy(() => import("./AdminPanel").then((m) => ({ default: m.AdminScreens })));
 const AdminLoginSheet = lazy(() => import("./AdminPanel").then((m) => ({ default: m.AdminLoginSheet })));
 const CambiaPasswordObbligata = lazy(() => import("./AdminPanel").then((m) => ({ default: m.CambiaPasswordObbligata })));
+const Arcade = lazy(() => import("./features/arcade/Arcade"));
+
+/** La chiave di un turno per i trofei: data vera, ora d'inizio, macchina. */
+function chiaveTurno(day: number, slot: number, machine: string) {
+  const d = WEEK_DATES[day]; // il lunedi' in anteprima e' gia' spostato avanti
+  const due = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${due(d.getMonth() + 1)}-${due(d.getDate())}/${TIME_SLOTS[slot].start}/${machine}`;
+}
 
 
 // Preferenze accessibilità a livello di modulo — lette da tutti i componenti,
@@ -395,6 +405,10 @@ export default function App() {
         ? await api.bookAsDirezione(day, slot, machine, note)
         : await api.book(day, slot, machine, room, note);
       setWeek(s.week); setStatus(s.status);
+      if (room === roomNumber && room !== api.DIREZIONE) {
+        const k = chiaveTurno(day, slot, machine);
+        registra(roomNumber, (st) => { if (!st.turni.includes(k)) st.turni.push(k); });
+      }
     } catch (e: any) {
       // La sessione DIREZIONE e' scaduta proprio mentre si tentava di
       // prenotare: niente errore generico, logout forzato come per qualunque
@@ -402,7 +416,7 @@ export default function App() {
       if (e?.message === "SESSIONE_SCADUTA") { handleAdminSession(null); return; }
       throw e;
     }
-  }, [handleAdminSession]);
+  }, [handleAdminSession, roomNumber]);
   /**
    * Libera un turno.
    *
@@ -429,6 +443,11 @@ export default function App() {
         ? await api.clearAsDirezione(day, slot, machine)
         : await api.clearBooking(day, slot, machine);
       setWeek(s.week); setStatus(s.status);
+      // Un turno annullato prima di usarlo non conta per i trofei.
+      if (diChiE === roomNumber && !isPastBooking({ day, slot, mid: machine })) {
+        const k = chiaveTurno(day, slot, machine);
+        registra(roomNumber, (st) => { st.turni = st.turni.filter((x) => x !== k); });
+      }
     } catch (e: any) {
       if (e?.message === "SESSIONE_SCADUTA") { handleAdminSession(null); return; }
       throw e;
@@ -525,6 +544,10 @@ export default function App() {
     bodyContent = <BiciView lang={lang} roomNumber={roomNumber}/>;
   } else if (facility === "grigliata") {
     bodyContent = <GrigliataView lang={lang} roomNumber={roomNumber}/>;
+  } else if (facility === "trofei") {
+    bodyContent = <Trofei camera={roomNumber}/>;
+  } else if (facility === "arcade") {
+    bodyContent = <Suspense fallback={null}><Arcade camera={roomNumber}/></Suspense>;
   } else if (facility === "guasto") {
     bodyContent = (
       <SegnalaGuastoSheet lang={lang} status={status} onStatus={handleStatus}/>
@@ -622,6 +645,7 @@ export default function App() {
         {adminLoginSheet}
         {cambioPasswordGate}
         {reminderPromptSheet}
+        <PopupTrofeo/>
         <DesktopSidebar
           lang={lang}
           roomNumber={roomNumber} showNav={showChrome}
@@ -666,6 +690,7 @@ export default function App() {
         {adminLoginSheet}
         {cambioPasswordGate}
         {reminderPromptSheet}
+        <PopupTrofeo/>
 
         <div className="flex items-center justify-between px-7 pt-3 pb-0 shrink-0 mt-2 md:mt-0">
           {/* Prima di scegliere una camera qui c'era un orologio finto (9:41,
