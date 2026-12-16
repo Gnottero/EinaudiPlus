@@ -1,17 +1,17 @@
 import { memo, useState } from "react";
 import { usePairs } from "../../hooks";
 import { useSlotActions } from "./hooks";
-import { Star, Plus, AlertTriangle } from "lucide-react";
+import { Star } from "lucide-react";
 import { Giorni } from "../resident-shared/Giorni";
 import { fasciaDi } from "./turni";
+import { CasellaLavatrice } from "./CasellaLavatrice";
 import { BookModal, type BookTarget } from "./BookModal";
 import { ModifyModal, type ModifyTarget } from "./ModifyModal";
 import { IntestazioneVista } from "./IntestazioneVista";
 import { Toast } from "../../panels/Toast";
 import { TIME_SLOTS, TODAY_DOW, CUR_SLOT, PREV_SLOT, DAYS_DATE, machinesFor, ORDINE_GIORNI, RANGO_GIORNI, ANTEPRIMA_LUNEDI, type WeekData, type StatusData, type Fav } from "../../modello";
 import { T, type Lang } from "../../i18n";
-import { pianoDi, colorePiano, numeroCamera } from "../../piani";
-import { RED, RED_FG, ORANGE, ORANGE_T, OOS_C, OOS_T, GREEN, type Theme } from "../../tema";
+import { RED, ORANGE, ORANGE_T, type Theme } from "../../tema";
 
 // ─── Day Schedule ──────────────────────────────────────────────────────────────
 
@@ -116,42 +116,12 @@ export const DaySchedule = memo(function DaySchedule({ lang, week, status, roomN
                 <div className="grid gap-2" style={{ gridTemplateColumns:`repeat(${Math.min(washIds.length, 4)}, minmax(0, 1fr))` }}>
                   {washIds.map((mid) => {
                     const room = dayData[si]?.[mid];
-                    const isMe = !!sessionRoom && room === sessionRoom;
-                    const rotta = !room && !isPast && (status[mid] === "oos" || status["D-" + mid[2]] === "oos");
-                    // Il colore del piano dice chi e'; la propria prenotazione e'
-                    // l'unica piena, cosi' si trova senza leggere i numeri.
-                    const piano = room ? pianoDi(room) : null;
-                    const nome = `${t.washerLabel} ${mid[2]}`;
-                    // Un turno passato resta apribile solo se occupato: e' il
-                    // modo di cancellarlo da qui.
-                    const spento = !room && isPast;
                     return (
-                      <button key={mid} disabled={spento}
+                      <CasellaLavatrice key={mid} lang={lang} mid={mid} room={room} myRoom={sessionRoom} isPast={isPast} status={status}
+                        quando={slot.start}
                         onClick={() => room
                           ? setModTarget({ dayIdx:selDay, slotIdx:si, machineId:mid, currentRoom:room })
-                          : setTarget({ slotIdx:si, machineId:mid })}
-                        aria-label={`${slot.start}, ${nome}: ${room ? (isMe ? `${t.tu}, ${numeroCamera(room)}` : numeroCamera(room)) : rotta ? t.guastaBreve : spento ? "–" : t.free}`}
-                        className="min-w-0 min-h-[56px] rounded-xl flex flex-col items-center justify-center gap-0.5 px-1 border-2 transition-all active:scale-95"
-                        style={
-                          isMe ? { background:RED, borderColor:RED, color:RED_FG }
-                          : room ? {
-                              // Mescolato col bianco: pastello chiaro in ogni tema, testo scuro leggibile.
-                              background: piano ? `color-mix(in srgb, ${colorePiano(piano)} 28%, white)` : "var(--secondary)",
-                              borderColor: "transparent", color: piano ? "#111" : sub,
-                            }
-                          : rotta ? { background:`color-mix(in srgb, ${OOS_C} 8%, transparent)`, borderColor:OOS_C, color:OOS_T }
-                          : spento ? { background:"transparent", borderColor:div, color:sub, cursor:"default" }
-                          : // Bianco in ogni tema, cosi' non si confonde col verde di un piano; testo verde scuro fisso.
-                            { background:"#fff", borderColor:GREEN, color:"#14672f" }
-                        }>
-                        <span className="text-[11px] font-medium leading-none opacity-80">{t.lavBreve} {mid[2]}</span>
-                        <span className="text-sm font-bold leading-tight truncate max-w-full flex items-center gap-1">
-                          {room ? (isMe ? t.tu : numeroCamera(room))
-                            : rotta ? <><AlertTriangle size={13}/>{t.guastaBreve}</>
-                            : spento ? "–"
-                            : <><Plus size={14}/>{t.free}</>}
-                        </span>
-                      </button>
+                          : setTarget({ slotIdx:si, machineId:mid })}/>
                     );
                   })}
                 </div>
