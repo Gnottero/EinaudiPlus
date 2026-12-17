@@ -13,6 +13,8 @@
 // sale insieme) che appartiene a un futuro modulo "ops".
 
 import { laundryRepository } from "./infrastructure/laundryRepository.js";
+import { notifyRoom } from "../notifications/index.js";
+import { nudgePrevious as _nudgePrevious } from "./application/nudgePrevious.js";
 import { getSnapshot as _getSnapshot } from "./application/getSnapshot.js";
 import { bookSlot as _bookSlot } from "./application/bookSlot.js";
 import { clearSlot as _clearSlot } from "./application/clearSlot.js";
@@ -43,6 +45,10 @@ export async function bookSlot(input) {
 
 export async function clearSlot(input) {
   return _clearSlot(input, deps);
+}
+
+export async function nudgePrevious(input) {
+  return _nudgePrevious(input, { ...deps, notifyRoom });
 }
 
 export async function setBookingNote(input) {

@@ -16,6 +16,7 @@ import { adminForceBook } from "../../src/modules/laundry/application/adminForce
 import { adminBookAsDirezione } from "../../src/modules/laundry/application/adminBookAsDirezione.js";
 import { adminClearAsDirezione } from "../../src/modules/laundry/application/adminClearAsDirezione.js";
 import { adminAddRecurringRule } from "../../src/modules/laundry/application/adminAddRecurringRule.js";
+import { nudgePrevious } from "../../src/modules/laundry/application/nudgePrevious.js";
 import { authorize } from "../../src/modules/laundry/domain/policy.js";
 
 let pass = 0, fail = 0;
@@ -217,6 +218,23 @@ section("authorize() — policy del modulo Laundry");
   check("nessuno non autenticato può agire", authorize(null, "week") === false);
 
   check("azione di un altro modulo -> null (non 'affar mio')", authorize(admin, "accountCreate") === null);
+}
+
+section("nudgePrevious()");
+{
+  const sent = [];
+  const notifyRoom = async (...a) => sent.push(a);
+  const repo = (res) => ({ claimNudge: async () => res });
+  const ok = await nudgePrevious({ room: "v112", machine: "D-A" }, { laundryRepository: repo({ ok: true, room: "V21" }), notifyRoom });
+  check("avvisa la camera precedente dicendo chi scrive",
+    ok.ok && sent[0][0] === "V21" && sent[0][2].includes("V112") && sent[0][2].includes("asciugatrice A"), JSON.stringify(sent));
+  await nudgePrevious({ room: "V112", machine: "W-B" }, { laundryRepository: repo({ ok: true, room: "V21" }), notifyRoom });
+  check("testo lavatrice", sent.pop()[2].includes("sulla lavatrice B"));
+  check("non rivela la camera avvisata", ok.room === undefined);
+  await nudgePrevious({ room: "V112", machine: "W-A" }, { laundryRepository: repo({ ok: false, error: "già avvisata" }), notifyRoom });
+  check("secondo tentativo: nessun invio", sent.length === 1);
+  const e = await throws(() => nudgePrevious({ room: "V112", machine: "X" }, { laundryRepository: repo({ ok: true }), notifyRoom }));
+  check("macchina non valida -> errore", e?.status === 400);
 }
 
 // ─── Esito ───────────────────────────────────────────────────────────────────

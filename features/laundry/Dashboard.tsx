@@ -150,6 +150,23 @@ export const Dashboard = memo(function Dashboard({ lang, week, status, roomNumbe
     // per primo).
     .sort((a, b) => RANGO_GIORNI[a.day] - RANGO_GIORNI[b.day] || a.slot - b.slot);
 
+  // Macchine col mio turno in corso in cui qualcun altro era il turno prima.
+  const daAvvisare = machines.filter((m) =>
+    !!roomNumber && m.room === roomNumber && !!m.prevRoom && m.prevRoom !== roomNumber && m.prevRoom !== api.DIREZIONE);
+  // Solo per non ripremere: la regola "una volta sola" la impone il server.
+  const [avvisate, setAvvisate] = useState<string[]>([]);
+  async function avvisa(id: string) {
+    const chiave = `${CUR_SLOT}-${id}`;
+    setAvvisate((a) => [...a, chiave]);
+    setToastUndo(null);
+    try { await api.nudgePrevious(id); setToast(t.nudgeSent); }
+    catch (e: any) {
+      setToast(errMsg(e, lang));
+      // Rete caduta: si puo' ritentare. Un rifiuto del server e' definitivo.
+      if (!e?.rifiutato) setAvvisate((a) => a.filter((x) => x !== chiave));
+    }
+  }
+
   async function cancelBooking(b: MyBooking) {
     try {
       await onClear(b.day, b.slot, b.mid);
@@ -251,6 +268,14 @@ export const Dashboard = memo(function Dashboard({ lang, week, status, roomNumbe
             );
           })}
         </div>
+
+        {daAvvisare.map((m) => (
+          <button key={m.id} onClick={()=>avvisa(m.id)} disabled={avvisate.includes(`${CUR_SLOT}-${m.id}`)}
+            className="w-full min-h-[44px] mt-2 px-3 rounded-xl text-sm font-semibold transition-all active:scale-95 disabled:opacity-50"
+            style={{ background:"var(--secondary)", color:fg }}>
+            {t.nudgeButton(numeroCamera(m.prevRoom!), `${m.type === "washer" ? t.washer : t.dryer} ${m.label}`)}
+          </button>
+        ))}
       </section>
 
       <div className="mx-5 mb-4 border-t" style={{ borderColor:div }}/>

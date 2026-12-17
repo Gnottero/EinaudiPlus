@@ -93,6 +93,7 @@ quest'ordine, e nient'altro:
 | 13 | `sezioni.sql` | sezioni (lettera + numero + funzioni accese), intervalli di camere, lavanderie con coppie configurabili e condivisibili, ruolo `superadmin` e ambito per sezione degli account. Identico alla migrazione 061 |
 | 13b | `migrations/064-sezioni-collegio.sql` | le sezioni Crocetta, San Paolo, Po e Mole. **Intervalli di camere e lavanderie sono provvisori**: vanno corretti dal pannello (scheda Sezioni) |
 | 13c | `migrations/070-colori-piani.sql` | colori dei piani accessibili: serve dopo la 064, che inserisce ancora quelli vecchi |
+| 13d | `migrations/071-avvisa-turno-precedente.sql` | pulsante "avvisa di spostare le tue cose": da applicare prima del deploy |
 | 14 | `cron.sql` | job `pg_cron` (va personalizzato: contiene dei segnaposto) |
 | 15 | **`permessi.sql`** | **restringe l'esecuzione a `service_role`. Non è facoltativo** |
 

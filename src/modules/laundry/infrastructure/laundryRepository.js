@@ -30,6 +30,10 @@ export const laundryRepository = {
     });
   },
 
+  async claimNudge({ room, machine }) {
+    return rpc("claim_machine_nudge", { p_room: room, p_machine: machine });
+  },
+
   async week({ laundryId, offset }) {
     return rpc("admin_week", { p_laundry_id: laundryId, p_offset: offset });
   },

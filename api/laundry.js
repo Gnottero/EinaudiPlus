@@ -17,7 +17,7 @@
 
 import { readBody, json, fail, botFilterTokenOk, methodOk } from "./_lib/http.js";
 import { checkRateLimit, clientIp } from "../src/shared/http/rateLimit.js";
-import { getSnapshot, bookSlot, clearSlot, setBookingNote, getBookingNote } from "../src/modules/laundry/index.js";
+import { getSnapshot, bookSlot, clearSlot, setBookingNote, getBookingNote, nudgePrevious } from "../src/modules/laundry/index.js";
 import { subscribePush, unsubscribePush, createTelegramCode } from "../src/modules/notifications/index.js";
 import { submitFeedback } from "../src/modules/feedback/index.js";
 import { getBike, setBike } from "../src/modules/bikes/index.js";
@@ -75,7 +75,7 @@ export default wrapHandler("laundry", async (req, res) => {
   // una sezione, e la sezione deve avere acceso quel pezzo dell'app.
   // `unsubscribe` e il resto senza camera restano fuori.
   const FEATURE_PER_AZIONE = {
-    book: "laundry", clear: "laundry", note: "laundry", noteGet: "laundry",
+    book: "laundry", clear: "laundry", note: "laundry", noteGet: "laundry", nudge: "laundry",
     subscribe: "notifications", telegramCode: "notifications",
     feedback: "feedback", bikeGet: "bikes", bikeSet: "bikes",
     linenNotifyGet: "linen", linenNotifySet: "linen",
@@ -134,6 +134,10 @@ export default wrapHandler("laundry", async (req, res) => {
       return json(res, 200, await setBookingNote({
         room, day: body.day, slot: body.slot, machine: body.machine, note: body.note,
       }));
+
+    // "Le tue cose sono ancora in macchina": avvisa il turno precedente.
+    case "nudge":
+      return json(res, 200, await nudgePrevious({ room, machine: body.machine }));
 
     // Il fuori servizio e' passato all'admin. Accettiamo entrambe le grafie
     // che il client ha usato nel tempo ('status' e 'setStatus') per dare un

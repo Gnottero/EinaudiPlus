@@ -82,6 +82,9 @@ export function errMsg(e: any, lang: Lang) {
   if (msg.includes("occupata") || msg.toLowerCase().includes("taken")) return t.taken(e?.by);
   if (msg.includes("altra lavanderia")) return t.altraLavanderia;
   if (msg.includes("riservata alla direzione")) return t.soloDirezione;
+  if (msg.includes("già avvisata")) return t.nudgeAlready;
+  if (msg.includes("notifiche non attive")) return t.nudgeUnreachable;
+  if (msg.includes("nessuno da avvisare") || msg.includes("non è il tuo turno")) return t.nudgeNobody;
   if (isFeatureOffError(e)) return t.funzioneNonAttiva;
   return t.genericError;
 }

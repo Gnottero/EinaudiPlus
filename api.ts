@@ -119,6 +119,11 @@ export async function clearBooking(day: number, slot: number, machine: string) {
   return postAction("clear", { day, slot, machine, room: currentRoom() });
 }
 
+/** Avvisa (una volta sola) chi ha lasciato le proprie cose in macchina. */
+export async function nudgePrevious(machine: string) {
+  return postAction("nudge", { machine, room: currentRoom() });
+}
+
 /**
  * Segnala un guasto.
  *
