@@ -37,6 +37,12 @@ export const WeekOverview = memo(function WeekOverview({ lang, week, status, roo
   const isDesktop = useMediaQuery("(min-width: 768px)");
   const dayCol = { flex: "1 1 0", minWidth: 0 } as const;
 
+  // Una banda per giorno, dall'intestazione all'ultima fascia: rossa oggi,
+  // grigia a giorni alterni, così le colonne non si confondono.
+  const banda = (giorno: number) =>
+    giorno===TODAY_DOW ? `color-mix(in srgb, ${RED} 12%, transparent)`
+    : RANGO_GIORNI[giorno] % 2 ? "var(--secondary)" : "transparent";
+
   const washIds = machinesFor(usePairs()).washers;
 
   function confirmBooking(room: string, note?: string) {
@@ -98,7 +104,7 @@ export const WeekOverview = memo(function WeekOverview({ lang, week, status, roo
             return (
               <div key={giorno} style={dayCol}>
                 <div className="h-full flex flex-col items-center justify-start min-h-[56px] py-2 rounded-2xl"
-                  style={{ background:isToday?RED:"transparent", color:isToday?RED_FG:prossima?ORANGE_T:fg, opacity:!isToday && isPast?0.4:1 }}>
+                  style={{ background:isToday?RED:banda(giorno), color:isToday?RED_FG:prossima?ORANGE_T:fg, opacity:!isToday && isPast?0.4:1 }}>
                   <span className="text-[11px] font-medium leading-none mb-1" style={{ color:isToday||prossima?"inherit":sub }}>{t.days[giorno]}</span>
                   <span className="text-lg font-bold leading-none tabular-nums">{DAYS_DATE[giorno]}</span>
                   {prossima && <span className="text-[8px] font-bold uppercase leading-none mt-1 text-center">{t.prossimaSettimana}</span>}
@@ -125,7 +131,9 @@ export const WeekOverview = memo(function WeekOverview({ lang, week, status, roo
                 {ORDINE_GIORNI.map((dayIdx) => {
                   const isPast = RANGO_GIORNI[dayIdx]<RANGO_GIORNI[TODAY_DOW] || (dayIdx===TODAY_DOW && si<CUR_SLOT);
                   return (
-                    <div key={dayIdx} className="flex flex-col gap-1" style={{ ...dayCol, opacity:isPast?0.65:1 }}>
+                    <div key={dayIdx} className="flex flex-col gap-1 rounded-xl px-px py-1" style={{ ...dayCol, background:banda(dayIdx), opacity:isPast?0.65:1 }}>
+                      <span aria-hidden className="text-[10px] font-bold leading-none text-center truncate"
+                        style={{ color:dayIdx===TODAY_DOW ? RED : sub }}>{t.days[dayIdx]} {DAYS_DATE[dayIdx]}</span>
                       {washIds.map((mid) => {
                         const room = week[dayIdx]?.[si]?.[mid];
                         return (

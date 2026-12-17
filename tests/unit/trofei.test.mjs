@@ -1,6 +1,5 @@
 import { TROFEI, sblocca, vuote } from "../../features/trofei/trofei.ts";
 import { MAPPA, muro, nuovaPartita, passo } from "../../features/arcade/gioco.ts";
-import { mazzoMescolato, nomeMano, confronta, cambia, scartiBanco } from "../../features/arcade/poker.ts";
 
 let falliti = 0;
 function check(nome, condizione, dettaglio = "") {
@@ -41,13 +40,6 @@ passo(g, () => 0.5);
 check("altrimenti costa una vita", g.vite === 2);
 g.bolle = new Map([[`${g.calzino.x - 1},${g.calzino.y}`, false]]); g.calzino.voglio = "sx"; passo(g);
 check("ultima bolla: livello successivo", g.livello === 2 && g.bolle.size > 100);
-
-check("mazzo: 36 carte, 6 per simbolo", mazzoMescolato().length === 36 && mazzoMescolato().filter((k) => k === 5).length === 6);
-check("nomi delle mani", [[0,0,0,0,0],[1,1,1,1,0],[2,2,2,3,3],[2,2,2,3,4],[1,1,2,2,3],[1,1,2,3,4],[0,1,2,3,4]].map(nomeMano).join() === "Cinquina,Poker,Full,Tris,Doppia coppia,Coppia,Carta alta");
-check("contano prima le quantita'", confronta([0,0,0,1,2], [5,5,4,4,3]) > 0);
-check("a parita' decide il simbolo, poi il resto", confronta([5,5,0,1,2], [4,4,3,2,1]) > 0 && confronta([5,5,3,1,0], [5,5,2,1,0]) > 0 && confronta([0,1,2,3,4], [4,3,2,1,0]) === 0);
-check("si cambiano solo le scelte", cambia([0,1,2,3,4], [0,4], [5,5]).join() === "5,1,2,3,5");
-check("il banco tiene le coppie, o la piu' alta", scartiBanco([1,3,1,0,5]).join() === "1,3,4" && scartiBanco([0,4,2,1,3]).join() === "0,2,3,4");
 
 console.log(falliti ? `${falliti} falliti` : "tutto ok");
 process.exit(falliti ? 1 : 0);

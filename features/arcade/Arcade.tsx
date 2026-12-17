@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronUp, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { MAPPA, muro, nuovaPartita, passo, type Dir } from "./gioco";
 import { registra, leggi } from "../trofei/trofei";
-import Poker from "./Poker";
 
 // shortcut: testi solo in italiano; spostarli in lingue/ se li si vuole tradotti.
 
@@ -11,7 +10,7 @@ const W = MAPPA[0].length * CELLA, H = MAPPA.length * CELLA;
 const TASTI: Record<string, Dir> = { ArrowUp: "su", ArrowDown: "giu", ArrowLeft: "sx", ArrowRight: "dx", w: "su", s: "giu", a: "sx", d: "dx" };
 const COLORI = ["#a3a3a3", "#c4a484", "#9d8fc7"];
 
-function Calzino({ camera }: { camera: string | null }) {
+export default function Arcade({ camera }: { camera: string | null }) {
   const tela = useRef<HTMLCanvasElement>(null);
   const gioco = useRef(nuovaPartita());
   const tocco = useRef<{ x: number; y: number } | null>(null);
@@ -111,7 +110,7 @@ function Calzino({ camera }: { camera: string | null }) {
 
   const fg = "var(--foreground)";
   return (
-    <>
+    <div className="h-full overflow-y-auto px-5 pt-4 pb-6 flex flex-col items-center gap-3">
       <div className="w-full max-w-[360px]">
         <h2 className="text-base font-bold" style={{ color: fg }}>Calzino in fuga</h2>
         <p className="text-xs" style={{ color: "var(--gray-accessible-text)" }}>Raccogli le bolle, scappa dai pelucchi. L'ammorbidente rosa li rende innocui.</p>
@@ -143,19 +142,6 @@ function Calzino({ camera }: { camera: string | null }) {
         <Tasto d="giu" icona={ChevronDown} nome="Giù" posto="col-start-2"/>
         <Tasto d="dx" icona={ChevronRight} nome="Destra" posto="col-start-3"/>
       </div>
-    </>
-  );
-}
-
-export default function Arcade({ camera }: { camera: string | null }) {
-  const [gioco, setGioco] = useState<"calzino" | "poker">("calzino");
-  return (
-    <div className="h-full overflow-y-auto px-5 pt-4 pb-6 flex flex-col items-center gap-3">
-      <div className="segmenti w-full max-w-[360px] shrink-0" role="group" aria-label="Gioco">
-        <button aria-pressed={gioco === "calzino"} onClick={() => setGioco("calzino")}>Calzino in fuga</button>
-        <button aria-pressed={gioco === "poker"} onClick={() => setGioco("poker")}>Poker del bucato</button>
-      </div>
-      {gioco === "calzino" ? <Calzino camera={camera}/> : <Poker/>}
     </div>
   );
 }

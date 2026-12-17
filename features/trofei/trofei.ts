@@ -27,7 +27,7 @@ const maxNelloStessoGiorno = (s: Stats) => {
 };
 
 const BASE: Trofeo[] = [
-  { id: "battesimo", grado: "bronzo",  titolo: "Battesimo del cestello", descrizione: "Prenota la tua prima lavatrice. Tua madre è fiera di te.", meta: 1, conta: (s) => s.turni.length },
+  { id: "battesimo", grado: "bronzo",  titolo: "Battesimo del cestello", descrizione: "Prenota la tua prima lavatrice.", meta: 1, conta: (s) => s.turni.length },
   { id: "dieci",     grado: "bronzo",  titolo: "Ci hai preso gusto", descrizione: "Prenota 10 lavatrici.", meta: 10, conta: (s) => s.turni.length },
   { id: "cinquanta", grado: "argento", titolo: "Candeggina nelle vene", descrizione: "Prenota 50 lavatrici.", meta: 50, conta: (s) => s.turni.length },
   { id: "cento",     grado: "oro",     titolo: "Prenota 100 lavatrici", descrizione: "Cento. Lavatrici. Ma quanti vestiti hai?", meta: 100, conta: (s) => s.turni.length },
@@ -42,7 +42,7 @@ const BASE: Trofeo[] = [
 
 export const TROFEI: Trofeo[] = [
   ...BASE,
-  { id: "platino", grado: "platino", titolo: "Lavandaio Supremo", descrizione: "Sblocca tutti gli altri trofei. Ora esci, c'è il sole.", meta: BASE.length,
+  { id: "platino", grado: "platino", titolo: "Potere del Bucato", descrizione: "Sblocca tutti gli altri trofei. Ora esci, c'è il sole.", meta: BASE.length,
     conta: (s) => BASE.filter((t) => s.presi[t.id]).length },
 ];
 
